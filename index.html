@@ -1,0 +1,2956 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>垫资应收款计算器 V2.5</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #F1EEDC;
+      color: #333;
+      line-height: 1.6;
+      padding: 20px;
+      position: relative;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='200' viewBox='0 0 260 200'><text x='50%' y='50%' text-anchor='middle' dominant-baseline='middle' transform='rotate(-30,130,100)' font-family='Arial,sans-serif' font-style='italic' font-size='22' fill='%23d0d0d0' opacity='0.3'>山东兴实</text></svg>");
+      background-repeat: repeat;
+      pointer-events: none;
+      z-index: -1;
+    }
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    h1 {
+      text-align: center;
+      color: #1a1a2e;
+      margin-bottom: 24px;
+      font-size: 28px;
+    }
+    h2 {
+      color: #16213e;
+      margin-bottom: 16px;
+      font-size: 18px;
+      border-bottom: 2px solid #B3C8CF;
+      padding-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    h3 {
+      color: #333;
+      margin: 16px 0 12px;
+      font-size: 15px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: flex-end;
+      margin-bottom: 12px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .form-group label {
+      font-size: 13px;
+      color: #666;
+      font-weight: 500;
+    }
+    .form-group input,
+    .form-group select {
+      padding: 8px 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+      min-width: 120px;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #B3C8CF;
+    }
+    .form-group input.error {
+      border-color: #C17B74;
+      background: rgba(193,123,116,0.08);
+    }
+    .form-group .hint {
+      font-size: 11px;
+      color: #999;
+    }
+    .form-group .error-msg {
+      font-size: 11px;
+      color: #C17B74;
+    }
+
+    /* 全局设置摘要 */
+    .settings-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .settings-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f0f4f8;
+      border: 1px solid #d0dce8;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #445;
+    }
+    .settings-tag .label {
+      color: #889;
+      font-size: 12px;
+    }
+    .settings-tag .value {
+      font-weight: 600;
+      color: #1a1a2e;
+    }
+    .settings-edit {
+      display: none;
+    }
+    .settings-edit.active {
+      display: block;
+    }
+    .settings-summary.hidden {
+      display: none;
+    }
+
+    /* tooltip */
+    .summary-item {
+      position: relative;
+      cursor: help;
+    }
+    .tooltip {
+      display: none;
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2d2d44;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.5;
+      white-space: nowrap;
+      z-index: 100;
+      text-align: left;
+      pointer-events: none;
+      max-width: 320px;
+    }
+    .tooltip::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-top-color: #2d2d44;
+    }
+    .summary-item:hover .tooltip {
+      display: block;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    th, td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+    th {
+      background: #f8f9fa;
+      font-weight: 600;
+      color: #555;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    td input,
+    td select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+    td input:focus,
+    td select:focus {
+      outline: none;
+      border-color: #B3C8CF;
+    }
+    tr:hover td {
+      background: #fafbfc;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 14px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 500;
+    }
+    .btn-primary {
+      background: #B3C8CF;
+      color: #333;
+    }
+    .btn-primary:hover {
+      background: #9DB8C2;
+    }
+    .btn-secondary {
+      background: #f0f0f0;
+      color: #555;
+    }
+    .btn-secondary:hover {
+      background: #e0e0e0;
+    }
+    .btn-danger {
+      background: rgba(193,123,116,0.1);
+      color: #C17B74;
+    }
+    .btn-danger:hover {
+      background: #ffcdd2;
+    }
+    .btn-success {
+      background: #1a1a2e;
+      color: #fff;
+    }
+    .btn-success:hover {
+      background: #2d2d44;
+    }
+    .btn-text {
+      background: none;
+      color: #C17B74;
+      padding: 4px 10px;
+      font-size: 13px;
+    }
+    .btn-text:hover {
+      background: rgba(179,200,207,0.15);
+    }
+    .summary-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .summary-item {
+      background: #f8f9fa;
+      padding: 14px;
+      border-radius: 8px;
+      text-align: center;
+      position: relative;
+      cursor: help;
+    }
+    .summary-item .label {
+      font-size: 12px;
+      color: #888;
+      margin-bottom: 4px;
+    }
+    .summary-item .value {
+      font-size: 20px;
+      font-weight: 600;
+      color: #1a1a2e;
+    }
+    .summary-item .value.danger { color: #C17B74; }
+    .summary-item .value.success { color: #2e7d32; }
+    .summary-item .value.warning { color: #f57c00; }
+    .clearing-table th,
+    .clearing-table td {
+      font-size: 12px;
+      padding: 8px 6px;
+    }
+    .clearing-table td {
+      font-family: "SF Mono", Monaco, monospace;
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .tag-public { background: #e3f2fd; color: #1565c0; }
+    .tag-private { background: #f3e5f5; color: #6a1b9a; }
+    .tag-cleared { background: #e8f5e9; color: #2e7d32; }
+    .tag-pending { background: #fff3e0; color: #e65100; }
+    .estimate-result {
+      background: #f0f7ff;
+      border: 1px solid #b3d4fc;
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+    .estimate-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px dashed #d0e3f7;
+    }
+    .estimate-row:last-child {
+      border-bottom: none;
+      font-weight: 600;
+      font-size: 16px;
+      color: #1a1a2e;
+    }
+    .estimate-row .amt {
+      font-family: "SF Mono", Monaco, monospace;
+      color: #C17B74;
+      font-weight: 600;
+    }
+    .text-right { text-align: right; }
+    .text-left { text-align: left; }
+    /* 2.0: 清算表格汇总行样式 */
+    .clearing-table tfoot tr {
+      background: #f0f4f8;
+      font-weight: 600;
+      color: #1a1a2e;
+      border-top: 2px solid #b3d4fc;
+    }
+    .clearing-table tfoot td {
+      font-family: "SF Mono", Monaco, monospace;
+      font-size: 12px;
+      padding: 10px 8px;
+    }
+    .clearing-table tfoot td:first-child {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #666;
+      font-size: 12px;
+    }
+    .nowrap { white-space: nowrap; }
+    .delete-btn {
+      background: none;
+      border: none;
+      color: #999;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 2px 6px;
+    }
+    .delete-btn:hover { color: #C17B74; }
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .checkbox-group input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+    @media (max-width: 768px) {
+      .form-row { flex-direction: column; align-items: stretch; }
+      .form-group input, .form-group select { width: 100%; }
+      table { font-size: 11px; }
+      th, td { padding: 6px 4px; }
+      .settings-summary { flex-direction: column; align-items: flex-start; }
+    }
+    .empty-state {
+      text-align: center;
+      color: #999;
+      padding: 20px;
+      font-size: 13px;
+    }
+    .section-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .inline-hint {
+      font-size: 11px;
+      color: #888;
+      margin-left: 8px;
+    }
+    .name-input {
+      min-width: 80px !important;
+      font-weight: 500;
+    }
+    /* 自定义还款顺序列 */
+    .priority-col {
+      display: none;
+      width: 90px;
+    }
+    #loanTable.show-priority .priority-col,
+    #loanTable.show-priority th.priority-col,
+    #loanTable.show-priority td.priority-col {
+      display: table-cell;
+    }
+    .priority-col select {
+      width: 100%;
+      padding: 4px 6px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 13px;
+      text-align: center;
+    }
+    .priority-col select option:disabled {
+      color: #ccc;
+      background: #f5f5f5;
+    }
+    /* 自定义税损方式列 */
+    .taxloss-col {
+      display: none;
+      width: 110px;
+    }
+    #loanTable.show-taxloss .taxloss-col,
+    #loanTable.show-taxloss th.taxloss-col,
+    #loanTable.show-taxloss td.taxloss-col {
+      display: table-cell;
+    }
+    .taxloss-col select {
+      width: 100%;
+      padding: 4px 6px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    /* ===== 2.0 回款进度看板 ===== */
+    .dashboard-container {
+      background: #fff;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .dashboard-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #16213e;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #B3C8CF;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .dashboard-title small {
+      font-size: 12px;
+      color: #999;
+      font-weight: 400;
+    }
+    .bar-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .bar-row:last-child {
+      margin-bottom: 0;
+    }
+    .bar-label {
+      width: 80px;
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: #555;
+    }
+    .bar-track {
+      flex: 1;
+      height: 32px;
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      position: relative;
+      background: #f5f5f5;
+    }
+    .bar-segment {
+      height: 100%;
+      position: relative;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      border-right: 1px solid rgba(255,255,255,0.3);
+      min-width: 2px;
+    }
+    .bar-segment:last-child {
+      border-right: none;
+    }
+    .bar-segment:hover {
+      opacity: 0.85;
+    }
+    /* V2.2 借款条：基于 ColorHunt #FFF9D2 #FFEBCC 的暖色系 */
+    .segment-loan-1 { background: #FFF9D2; }
+    .segment-loan-2 { background: #FFEBCC; }
+    .segment-loan-3 { background: #FFD8A8; }
+    .segment-loan-4 { background: #FFC078; }
+    .segment-loan-5 { background: #FFA94D; }
+    .segment-loan-6 { background: #FF922B; }
+    /* V2.2 还款条：基于 ColorHunt #BFDDF0 #8CC0EB 的冷色系 */
+    .segment-repay-1 { background: #E7F5FF; }
+    .segment-repay-2 { background: #BFDDF0; }
+    .segment-repay-3 { background: #8CC0EB; }
+    .segment-repay-4 { background: #5CA8E0; }
+    .segment-repay-5 { background: #3B9BD8; }
+    .segment-repay-6 { background: #228BE6; }
+    .unpaid-gap {
+      height: 100%;
+      background: repeating-linear-gradient(45deg, #f0f0f0, #f0f0f0 8px, #e8e8e8 8px, #e8e8e8 16px);
+    }
+    .bar-stat {
+      width: 140px;
+      flex-shrink: 0;
+      text-align: right;
+      padding-left: 12px;
+    }
+    .bar-stat .number {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1a1a2e;
+    }
+    .bar-stat .desc {
+      font-size: 11px;
+      color: #999;
+    }
+    .dashboard-scale {
+      display: flex;
+      margin-left: 80px;
+      margin-bottom: 12px;
+    }
+    .dashboard-scale-mark {
+      flex: 1;
+      text-align: center;
+      font-size: 11px;
+      color: #bbb;
+      position: relative;
+    }
+    .dashboard-scale-mark::before {
+      content: '';
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      width: 1px;
+      height: 6px;
+      background: #ddd;
+    }
+    .dashboard-legend {
+      display: flex;
+      gap: 16px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #eee;
+      font-size: 12px;
+      color: #666;
+    }
+    .dashboard-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .dashboard-legend-color {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+    }
+    .dashboard-tooltip {
+      display: none;
+      position: fixed;
+      background: #2d2d44;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.6;
+      z-index: 1000;
+      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      white-space: nowrap;
+    }
+    .dashboard-tooltip::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-top-color: #2d2d44;
+    }
+    .dashboard-tooltip-title {
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+    .dashboard-tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .dashboard-tooltip-row span:first-child {
+      color: #aaa;
+    }
+    .dashboard-tooltip-row span:last-child {
+      font-weight: 500;
+    }
+    .dashboard-tooltip-divider {
+      border-top: 1px solid #444;
+      margin: 6px 0;
+    }
+    .dashboard-summary {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      margin-top: 16px;
+      padding: 12px;
+      background: #f8f9fa;
+      border-radius: 6px;
+    }
+    .dashboard-summary-item {
+      text-align: center;
+    }
+    .dashboard-summary-item .value {
+      font-size: 22px;
+      font-weight: 600;
+      color: #1a1a2e;
+    }
+    .dashboard-summary-item .label {
+      font-size: 12px;
+      color: #888;
+    }
+
+    /* ===== V2.3 深色主题覆盖 ===== */
+    body.theme-dark {
+      background: #111844;
+      color: #EAE0CF;
+    }
+    body.theme-dark::before {
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='200' viewBox='0 0 260 200'><text x='50%' y='50%' text-anchor='middle' dominant-baseline='middle' transform='rotate(-30,130,100)' font-family='Arial,sans-serif' font-style='italic' font-size='22' fill='%232B3A6B' opacity='0.12'>山东兴实</text></svg>");
+    }
+    body.theme-dark h1 { color: #EAE0CF; }
+    body.theme-dark h2 { color: #EAE0CF; border-bottom-color: #4B5694; }
+    body.theme-dark h3 { color: #7288AE; }
+    body.theme-dark .card {
+      background: #1e2a5e;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    body.theme-dark .form-group input,
+    body.theme-dark .form-group select,
+    body.theme-dark td input,
+    body.theme-dark td select {
+      background: #1e2a5e;
+      border-color: #4B5694;
+      color: #EAE0CF;
+    }
+    body.theme-dark .form-group input:focus,
+    body.theme-dark .form-group select:focus,
+    body.theme-dark td input:focus,
+    body.theme-dark td select:focus {
+      border-color: #7288AE;
+    }
+    body.theme-dark .form-group label { color: #7288AE; }
+    body.theme-dark th {
+      background: #4B5694;
+      color: #EAE0CF;
+      border-bottom-color: #4B5694;
+    }
+    body.theme-dark td { border-bottom-color: #4B5694; }
+    body.theme-dark tr:hover td { background: #2a3a7e; }
+    body.theme-dark .btn-primary {
+      background: #4B5694;
+      color: #EAE0CF;
+    }
+    body.theme-dark .btn-primary:hover { background: #5a659e; }
+    body.theme-dark .btn-secondary {
+      background: #7288AE;
+      color: #111844;
+    }
+    body.theme-dark .btn-secondary:hover { background: #8298be; }
+    body.theme-dark .btn-danger {
+      background: rgba(234,224,207,0.1);
+      color: #EAE0CF;
+    }
+    body.theme-dark .btn-danger:hover { background: rgba(234,224,207,0.2); }
+    body.theme-dark .btn-success {
+      background: #7288AE;
+      color: #111844;
+    }
+    body.theme-dark .btn-success:hover { background: #8298be; }
+    body.theme-dark .btn-text {
+      color: #7288AE;
+    }
+    body.theme-dark .btn-text:hover { background: rgba(234,224,207,0.1); }
+    body.theme-dark .summary-item {
+      background: #1e2a5e;
+    }
+    body.theme-dark .summary-item .label { color: #7288AE; }
+    body.theme-dark .summary-item .value { color: #EAE0CF; }
+    body.theme-dark .tag-public { background: #4B5694; color: #EAE0CF; }
+    body.theme-dark .tag-private { background: #7288AE; color: #111844; }
+    body.theme-dark .tag-cleared { background: #4B5694; color: #EAE0CF; }
+    body.theme-dark .tag-pending { background: #7288AE; color: #111844; }
+    body.theme-dark .estimate-result {
+      background: #1e2a5e;
+      border-color: #4B5694;
+    }
+    body.theme-dark .estimate-row { border-color: #4B5694; }
+    body.theme-dark .clearing-table tfoot tr {
+      background: #4B5694;
+      color: #EAE0CF;
+      border-top-color: #7288AE;
+    }
+    body.theme-dark .clearing-table tfoot td { color: #EAE0CF; }
+    body.theme-dark .clearing-table tfoot td:first-child { color: #7288AE; }
+    body.theme-dark .settings-tag {
+      background: #1e2a5e;
+      border-color: #4B5694;
+    }
+    body.theme-dark .settings-tag .label { color: #7288AE; }
+    body.theme-dark .settings-tag .value { color: #EAE0CF; }
+    body.theme-dark .dashboard-container {
+      background: #1e2a5e;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    body.theme-dark .dashboard-title { color: #EAE0CF; border-bottom-color: #4B5694; }
+    body.theme-dark .bar-track { background: #111844; }
+    body.theme-dark .dashboard-scale-mark { color: #7288AE; }
+    body.theme-dark .dashboard-scale-mark::before { background: #4B5694; }
+    body.theme-dark .dashboard-legend { border-top-color: #4B5694; color: #7288AE; }
+    body.theme-dark .dashboard-summary { background: #111844; }
+    body.theme-dark .dashboard-summary-item .value { color: #EAE0CF; }
+    body.theme-dark .dashboard-summary-item .label { color: #7288AE; }
+    body.theme-dark .bar-label { color: #7288AE; }
+    body.theme-dark .bar-stat .number { color: #EAE0CF; }
+    body.theme-dark .bar-stat .desc { color: #7288AE; }
+    body.theme-dark .empty-state { color: #7288AE; }
+    body.theme-dark .inline-hint { color: #7288AE; }
+    body.theme-dark .delete-btn { color: #7288AE; }
+    body.theme-dark .delete-btn:hover { color: #EAE0CF; }
+    body.theme-dark .error-msg { color: #EAE0CF; }
+    body.theme-dark .value.danger { color: #EAE0CF; }
+    body.theme-dark .value.success { color: #7288AE; }
+    body.theme-dark .value.warning { color: #EAE0CF; }
+    body.theme-dark #autoSaveError { background: #4B5694; }
+    body.theme-dark .checkbox-group label { color: #7288AE; }
+    body.theme-dark .form-group .hint { color: #7288AE; }
+    body.theme-dark .estimate-row:last-child { color: #EAE0CF; }
+    body.theme-dark .estimate-row .amt { color: #7288AE; }
+
+    /* 页脚 */
+    .footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid #e0e0e0;
+      text-align: center;
+      font-size: 13px;
+      color: #999;
+    }
+    .footer-powered {
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      color: #888;
+    }
+    .footer-contact {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .footer-divider {
+      color: #ccc;
+    }
+    body.theme-dark .footer {
+      border-top-color: #4B5694;
+      color: #7288AE;
+    }
+    body.theme-dark .footer-powered {
+      color: #7288AE;
+    }
+    body.theme-dark .footer-divider {
+      color: #4B5694;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>垫资应收款计算器 V2.5</h1>
+
+  <!-- 全局设置 -->
+  <div class="card">
+    <h2>
+      <span>全局设置</span>
+      <button class="btn btn-text" id="settingsToggleBtn" onclick="toggleSettingsEdit()">修改设置</button>
+    </h2>
+
+    <!-- 只读摘要模式 -->
+    <div class="settings-summary" id="settingsSummary">
+      <div class="settings-tag">
+        <span class="label">还款顺序</span>
+        <span class="value" id="summaryRepaymentOrder">优先冲减较早发生的借款</span>
+      </div>
+      <div class="settings-tag">
+        <span class="label">税损比例</span>
+        <span class="value" id="summaryTaxLossRate">2%</span>
+      </div>
+      <div class="settings-tag">
+        <span class="label">税损方式</span>
+        <span class="value" id="summaryTaxLossMethod">后端扣税（对公回款时逐笔扣）</span>
+      </div>
+      <div class="settings-tag">
+        <span class="label">全局风格</span>
+        <span class="value" id="summaryTheme">浅色</span>
+      </div>
+    </div>
+
+    <!-- 编辑模式 -->
+    <div class="settings-edit" id="settingsEdit">
+      <div class="form-row">
+        <div class="form-group">
+          <label>还款冲减顺序</label>
+          <select id="repaymentOrder">
+            <option value="time" selected>优先冲减较早发生的借款</option>
+            <option value="rate">优先冲减利息较高的借款</option>
+            <option value="custom">自定义顺序（手动指定优先级）</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>税损比例</label>
+          <input type="number" id="taxLossRate" value="2" min="0" max="100" step="0.1" style="width:80px;">
+          <span class="inline-hint">%</span>
+        </div>
+        <div class="form-group">
+          <label>税损计算方式</label>
+          <select id="taxLossMethod">
+            <option value="backend" selected>后端扣税（对公回款时逐笔扣）</option>
+            <option value="frontend">前端扣税（结算时一次性额外收）</option>
+            <option value="custom">自定义（按垫资分别设置）</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>全局风格</label>
+          <select id="themeStyle">
+            <option value="light" selected>浅色</option>
+            <option value="dark">深色</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 数据管理 -->
+  <div class="card">
+    <h2>数据管理</h2>
+
+    <!-- 保存与加载 -->
+    <div class="form-row">
+      <div class="form-group">
+        <label>当前数据名称</label>
+        <input type="text" id="slotNameInput" placeholder="如：客户A-2024" style="min-width:180px;">
+      </div>
+      <button class="btn btn-primary" onclick="saveCurrentSlot()">保存当前数据</button>
+      <div class="form-group" style="margin-left:8px;">
+        <label>已保存的数据</label>
+        <select id="slotSelect" style="min-width:160px;" onchange="onSlotSelectChange()">
+          <option value="">-- 选择 --</option>
+        </select>
+      </div>
+      <button class="btn btn-secondary" onclick="loadSelectedSlot()">载入</button>
+      <button class="btn btn-danger" onclick="deleteSelectedSlot()">删除</button>
+    </div>
+
+    <!-- 导出与备份 -->
+    <div class="form-row" style="margin-top:4px;">
+      <div class="form-group">
+        <label>报告格式</label>
+        <select id="exportFormat" style="min-width:140px;">
+          <option value="html" selected>HTML 报告</option>
+          <option value="csv">CSV 表格</option>
+          <option value="txt">TXT 文本</option>
+        </select>
+      </div>
+      <button class="btn btn-secondary" onclick="exportResult()">导出报告</button>
+      <button class="btn btn-secondary" onclick="exportDataFile()" style="margin-left:8px;">导出全部数据备份</button>
+      <label class="btn btn-secondary" style="cursor:pointer;">
+        导入数据备份
+        <input type="file" id="importFileInput" accept=".json" style="display:none;" onchange="importDataFile(this)">
+      </label>
+    </div>
+  </div>
+
+  <!-- 垫资信息 -->
+  <div class="card">
+    <h2>垫资信息</h2>
+    <div style="overflow-x:auto;">
+      <table id="loanTable">
+        <thead>
+          <tr>
+            <th style="width:120px;">名称</th>
+            <th>垫资时间</th>
+            <th>金额（元）</th>
+            <th>月利率（%）</th>
+            <th>年化利率</th>
+            <th>回款约定日</th>
+            <th>到期应回款（元）</th>
+            <th class="priority-col">还款顺序</th>
+            <th class="taxloss-col">税损方式</th>
+            <th style="width:50px;"></th>
+          </tr>
+        </thead>
+        <tbody id="loanTbody">
+        </tbody>
+      </table>
+    </div>
+    <div class="section-actions">
+      <button class="btn btn-primary" onclick="addLoan()">+ 添加垫资</button>
+    </div>
+  </div>
+
+  <!-- 回款记录 -->
+  <div class="card">
+    <h2>回款记录</h2>
+    <div style="overflow-x:auto;">
+      <table id="repaymentTable">
+        <thead>
+          <tr>
+            <th style="width:120px;">名称</th>
+            <th>回款时间</th>
+            <th>回款方式</th>
+            <th>金额（元）</th>
+            <th style="width:50px;"></th>
+          </tr>
+        </thead>
+        <tbody id="repaymentTbody">
+        </tbody>
+      </table>
+    </div>
+    <div class="section-actions">
+      <button class="btn btn-primary" onclick="addRepayment()">+ 添加回款</button>
+    </div>
+  </div>
+
+  <!-- 清算结果 -->
+  <div class="card">
+    <h2>清算结果</h2>
+
+    <!-- 2.0: 回款进度看板 -->
+    <div id="dashboardContainer" style="display:none;">
+      <div class="dashboard-title">
+        <span>借款与还款全景对比</span>
+        <small>鼠标悬停查看明细</small>
+      </div>
+      <div class="dashboard-scale" id="dashboardScale"></div>
+      <div class="bar-row">
+        <div class="bar-label">全部借款</div>
+        <div class="bar-track" id="loanBar"></div>
+        <div class="bar-stat" id="loanBarStat"></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">全部还款</div>
+        <div class="bar-track" id="repayBar"></div>
+        <div class="bar-stat" id="repayBarStat"></div>
+      </div>
+      <div class="dashboard-summary" id="dashboardSummary"></div>
+      <div class="dashboard-legend" id="dashboardLegend"></div>
+    </div>
+    <h3>逐笔清算明细</h3>
+    <div style="overflow-x:auto;">
+      <table class="clearing-table" id="clearingTable">
+        <thead>
+          <tr>
+            <th class="text-left">回款名称</th>
+            <th class="text-left">回款日期</th>
+            <th class="text-left">对应垫资</th>
+            <th class="text-right">计息天数</th>
+            <th class="text-right">应付利息</th>
+            <th class="text-right">实还利息</th>
+            <th class="text-right">实还本金</th>
+            <th class="text-right">回款金额</th>
+            <th class="text-right">税损</th>
+            <th class="text-right">入账金额</th>
+            <th class="text-left">方式</th>
+            <th class="text-right">该笔余额</th>
+          </tr>
+        </thead>
+        <tbody id="clearingTbody"></tbody>
+        <tfoot id="clearingTfoot" style="display:none;"></tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- 预估尾款 -->
+  <div class="card">
+    <h2>预估尾款</h2>
+    <div class="form-row">
+      <div class="form-group">
+        <label>目标结清日期</label>
+        <input type="date" id="targetDate">
+      </div>
+      <button class="btn btn-primary" onclick="calculateEstimate()">计算应回款</button>
+    </div>
+    <div id="estimateResult"></div>
+  </div>
+
+  <div class="footer">
+    <span>Powered by 山东兴实</span>
+    <span class="footer-divider">|</span>
+    <span>技术支持：18853860138（微信同）</span>
+    <span class="footer-divider">|</span>
+    <span>18853860138@139.com</span>
+  </div>
+
+</div>
+
+<script>
+// ==================== 状态管理 ====================
+let state = {
+  loans: [],
+  repayments: [],
+  nextLoanId: 1,
+  nextRepaymentId: 1
+};
+
+let settingsEditing = false;
+
+// ==================== 初始化 ====================
+function init() {
+  // 全局设置在编辑模式下才绑定事件
+  bindSettingsEvents();
+
+  // 尝试从本地存储恢复数据
+  let hasSavedData = loadState();
+
+  if (!hasSavedData) {
+    // 添加默认数据
+    addLoan();
+    addRepayment();
+    updateTargetDateDefault();
+  } else {
+    renderLoans();
+    renderRepayments();
+    updateTargetDateDefault();
+    recalculateAll();
+  }
+  updateSettingsSummary();
+  applyTheme(getSettings().theme);
+  refreshSlotSelect();
+  initDashboardEvents();
+}
+
+function bindSettingsEvents() {
+  document.getElementById('repaymentOrder').addEventListener('change', onSettingsChanged);
+  document.getElementById('taxLossRate').addEventListener('input', onSettingsChanged);
+  document.getElementById('taxLossMethod').addEventListener('change', onSettingsChanged);
+  document.getElementById('themeStyle').addEventListener('change', onSettingsChanged);
+}
+
+function onSettingsChanged() {
+  let settings = getSettings();
+  updateSettingsSummary();
+  applyTheme(settings.theme);
+  renderLoans(); // 切换自定义模式时显示/隐藏优先级列
+  recalculateAll();
+  saveState();
+}
+
+// ==================== 全局设置切换 ====================
+function toggleSettingsEdit() {
+  settingsEditing = !settingsEditing;
+  let summary = document.getElementById('settingsSummary');
+  let edit = document.getElementById('settingsEdit');
+  let btn = document.getElementById('settingsToggleBtn');
+
+  if (settingsEditing) {
+    summary.classList.add('hidden');
+    edit.classList.add('active');
+    btn.textContent = '保存设置';
+    btn.classList.remove('btn-text');
+    btn.classList.add('btn-primary');
+  } else {
+    summary.classList.remove('hidden');
+    edit.classList.remove('active');
+    btn.textContent = '修改设置';
+    btn.classList.remove('btn-primary');
+    btn.classList.add('btn-text');
+    updateSettingsSummary();
+    renderLoans(); // 切换自定义模式时显示/隐藏优先级列
+    recalculateAll();
+    saveState();
+  }
+}
+
+function updateSettingsSummary() {
+  let settings = getSettings();
+  let orderText = '优先冲减较早发生的借款';
+  if (settings.repaymentOrder === 'rate') {
+    orderText = '优先冲减利息较高的借款';
+  } else if (settings.repaymentOrder === 'custom') {
+    orderText = '自定义顺序（按指定优先级）';
+  }
+  document.getElementById('summaryRepaymentOrder').textContent = orderText;
+  document.getElementById('summaryTaxLossRate').textContent = `${(settings.taxLossRate * 100).toFixed(1)}%`;
+  let taxLossMethodText = '后端扣税（对公回款时逐笔扣）';
+  if (settings.taxLossMethod === 'frontend') {
+    taxLossMethodText = '前端扣税（结算时一次性额外收）';
+  } else if (settings.taxLossMethod === 'custom') {
+    taxLossMethodText = '自定义（按垫资分别设置）';
+  }
+  document.getElementById('summaryTaxLossMethod').textContent = taxLossMethodText;
+  document.getElementById('summaryTheme').textContent = settings.theme === 'dark' ? '深色' : '浅色';
+}
+
+// ==================== V2.3 主题切换 ====================
+function applyTheme(theme) {
+  if (theme === 'dark') {
+    document.body.classList.add('theme-dark');
+  } else {
+    document.body.classList.remove('theme-dark');
+  }
+}
+
+// ==================== 工具函数 ====================
+function fmt(n) {
+  if (n === null || n === undefined || isNaN(n)) return '-';
+  return n.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function escapeHtml(text) {
+  if (text === null || text === undefined) return '';
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+let autoSaveErrorTimer = null;
+function showAutoSaveError(msg) {
+  if (autoSaveErrorTimer) clearTimeout(autoSaveErrorTimer);
+  let el = document.getElementById('autoSaveError');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'autoSaveError';
+    el.style.cssText = 'position:fixed;top:12px;right:12px;background:#C17B74;color:#fff;padding:10px 16px;border-radius:6px;font-size:13px;z-index:9999;box-shadow:0 2px 8px rgba(0,0,0,0.2);max-width:280px;';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.style.display = 'block';
+  autoSaveErrorTimer = setTimeout(() => { el.style.display = 'none'; }, 5000);
+}
+
+function parseNum(v) {
+  if (v === '' || v === null || v === undefined) return 0;
+  let n = parseFloat(String(v).replace(/,/g, ''));
+  return isNaN(n) ? 0 : n;
+}
+
+function daysBetween(d1, d2) {
+  let a = new Date(d1);
+  let b = new Date(d2);
+  return Math.round((b - a) / (1000 * 60 * 60 * 24));
+}
+
+function todayStr() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function getSettings() {
+  return {
+    repaymentOrder: document.getElementById('repaymentOrder').value,
+    taxLossRate: parseNum(document.getElementById('taxLossRate').value) / 100,
+    taxLossMethod: document.getElementById('taxLossMethod').value,
+    theme: document.getElementById('themeStyle').value
+  };
+}
+
+// ==================== 垫资管理 ====================
+function addLoan() {
+  let id = state.nextLoanId++;
+  // 默认优先级：已有最大priority+1，若都没有则按表格顺序
+  let maxPriority = state.loans.reduce((max, l) => Math.max(max, l.priority || 0), 0);
+  state.loans.push({
+    id: id,
+    name: `垫资${id}`,
+    startDate: todayStr(),
+    principal: 0,
+    monthlyRate: 1.5,
+    endDate: '',
+    maturityAmount: null,
+    priority: maxPriority + 1,
+    taxLossMethod: 'backend'  // 默认后端扣税
+  });
+  renderLoans();
+  updateTargetDateDefault();
+  recalculateAll();
+  saveState();
+}
+
+function removeLoan(id) {
+  let removed = state.loans.find(l => l.id === id);
+  let removedPriority = removed ? removed.priority : null;
+  state.loans = state.loans.filter(l => l.id !== id);
+  // 删除后，优先级大于被删除项的自动减1，保持连续
+  if (removedPriority) {
+    state.loans.forEach(l => {
+      if (l.priority > removedPriority) {
+        l.priority = l.priority - 1;
+      }
+    });
+  }
+  if (state.loans.length === 0) {
+    state.nextLoanId = 1;
+    addLoan();
+  } else {
+    renderLoans();
+    updateTargetDateDefault();
+    recalculateAll();
+    saveState();
+  }
+}
+
+function updateLoan(id, field, value) {
+  let loan = state.loans.find(l => l.id === id);
+  if (!loan) return;
+
+  if (field === 'name') {
+    loan.name = value;
+  } else if (field === 'principal') {
+    loan.principal = parseNum(value);
+  } else if (field === 'monthlyRate') {
+    loan.monthlyRate = parseNum(value);
+  } else if (field === 'startDate') {
+    loan.startDate = value;
+  } else if (field === 'endDate') {
+    loan.endDate = value;
+  } else if (field === 'maturityAmount') {
+    loan.maturityAmount = parseNum(value);
+  } else if (field === 'priority') {
+    loan.priority = parseInt(value, 10) || 1;
+  } else if (field === 'taxLossMethod') {
+    loan.taxLossMethod = value || 'backend';
+  }
+
+  // 自洽计算（名称修改不触发）
+  if (field !== 'name' && field !== 'priority') {
+    reconcileLoan(loan, field);
+  }
+  if (field === 'endDate') {
+    updateTargetDateDefault();
+  }
+  renderLoans();
+  recalculateAll();
+  saveState();
+}
+
+function updateLoanPriority(id, newPriority) {
+  newPriority = parseInt(newPriority, 10);
+  if (isNaN(newPriority) || newPriority < 1) return;
+
+  let targetLoan = state.loans.find(l => l.id === id);
+  if (!targetLoan) return;
+
+  let oldPriority = targetLoan.priority;
+
+  // 如果有其他loan使用了相同的priority，则交换
+  let conflictLoan = state.loans.find(l => l.id !== id && l.priority === newPriority);
+  if (conflictLoan) {
+    conflictLoan.priority = oldPriority;
+  }
+
+  targetLoan.priority = newPriority;
+  renderLoans();
+  recalculateAll();
+  saveState();
+}
+
+function reconcileLoan(loan, changedField) {
+  if (changedField === 'monthlyRate' || changedField === 'endDate' || changedField === 'startDate' || changedField === 'principal') {
+    if (loan.endDate && loan.principal > 0 && loan.monthlyRate > 0) {
+      let days = daysBetween(loan.startDate, loan.endDate);
+      if (days > 0) {
+        let dailyRate = loan.monthlyRate / 100 * 12 / 365;
+        let interest = loan.principal * dailyRate * days;
+        loan.maturityAmount = Math.round((loan.principal + interest) * 100) / 100;
+      }
+    }
+  } else if (changedField === 'maturityAmount') {
+    if (loan.endDate && loan.principal > 0 && loan.maturityAmount > loan.principal) {
+      let days = daysBetween(loan.startDate, loan.endDate);
+      if (days > 0) {
+        let interest = loan.maturityAmount - loan.principal;
+        let dailyRate = interest / loan.principal / days;
+        let monthlyRate = dailyRate * 365 / 12 * 100;
+        let annualRate = monthlyRate * 12;
+        if (annualRate >= 1 && annualRate <= 50) {
+          loan.monthlyRate = Math.round(monthlyRate * 10000) / 10000;
+        }
+      }
+    }
+  }
+}
+
+function renderLoans() {
+  let tbody = document.getElementById('loanTbody');
+  tbody.innerHTML = '';
+
+  // 确保所有loan都有priority（兼容旧数据）
+  let needsFix = false;
+  state.loans.forEach((l, idx) => {
+    if (!l.priority || l.priority < 1) {
+      l.priority = idx + 1;
+      needsFix = true;
+    }
+  });
+  // 去重：如果有重复的priority，重新按当前顺序分配
+  let priorities = state.loans.map(l => l.priority).sort((a, b) => a - b);
+  let hasDup = priorities.some((p, i) => i > 0 && p === priorities[i - 1]);
+  if (hasDup) {
+    state.loans.forEach((l, idx) => { l.priority = idx + 1; });
+    needsFix = true;
+  }
+  if (needsFix) saveState();
+
+  let isCustomOrder = getSettings().repaymentOrder === 'custom';
+  let isCustomTaxLoss = getSettings().taxLossMethod === 'custom';
+  let table = document.getElementById('loanTable');
+  if (isCustomOrder) {
+    table.classList.add('show-priority');
+  } else {
+    table.classList.remove('show-priority');
+  }
+  if (isCustomTaxLoss) {
+    table.classList.add('show-taxloss');
+  } else {
+    table.classList.remove('show-taxloss');
+  }
+
+  let count = state.loans.length;
+
+  state.loans.forEach((loan) => {
+    let annualRate = (loan.monthlyRate * 12).toFixed(2);
+    let isInvalidRate = loan.monthlyRate > 0 && (loan.monthlyRate * 12 < 1 || loan.monthlyRate * 12 > 50);
+
+    // 构建优先级下拉框选项
+    let priorityOptions = '';
+    for (let i = 1; i <= count; i++) {
+      let selected = loan.priority === i ? 'selected' : '';
+      priorityOptions += `<option value="${i}" ${selected}>${i}</option>`;
+    }
+
+    let taxLossMethod = loan.taxLossMethod || 'backend';
+
+    let tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="text" class="name-input" value="${loan.name}" onchange="updateLoan(${loan.id}, 'name', this.value)"></td>
+      <td><input type="date" value="${loan.startDate}" onchange="updateLoan(${loan.id}, 'startDate', this.value)"></td>
+      <td><input type="number" value="${loan.principal || ''}" placeholder="0.00" step="0.01" onchange="updateLoan(${loan.id}, 'principal', this.value)"></td>
+      <td><input type="number" value="${loan.monthlyRate || ''}" placeholder="1.5" step="0.01"
+          class="${isInvalidRate ? 'error' : ''}"
+          onchange="updateLoan(${loan.id}, 'monthlyRate', this.value)"></td>
+      <td style="font-family:monospace;color:${isInvalidRate ? '#C17B74' : '#666'};">${annualRate}% ${isInvalidRate ? '<span class="error-msg">无效</span>' : ''}</td>
+      <td><input type="date" value="${loan.endDate}" onchange="updateLoan(${loan.id}, 'endDate', this.value)"></td>
+      <td><input type="number" value="${loan.maturityAmount !== null ? loan.maturityAmount : ''}" placeholder="自动计算" step="0.01"
+          onchange="updateLoan(${loan.id}, 'maturityAmount', this.value)"></td>
+      <td class="priority-col"><select onchange="updateLoanPriority(${loan.id}, this.value)">${priorityOptions}</select></td>
+      <td class="taxloss-col">
+        <select onchange="updateLoan(${loan.id}, 'taxLossMethod', this.value)">
+          <option value="backend" ${taxLossMethod === 'backend' ? 'selected' : ''}>后端扣税</option>
+          <option value="frontend" ${taxLossMethod === 'frontend' ? 'selected' : ''}>前端扣税</option>
+        </select>
+      </td>
+      <td><button class="delete-btn" onclick="removeLoan(${loan.id})">×</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// ==================== 回款管理 ====================
+function addRepayment() {
+  let id = state.nextRepaymentId++;
+  state.repayments.push({
+    id: id,
+    name: `回款${id}`,
+    date: todayStr(),
+    type: 'public',
+    amount: 0
+  });
+  renderRepayments();
+  recalculateAll();
+  saveState();
+}
+
+function removeRepayment(id) {
+  state.repayments = state.repayments.filter(r => r.id !== id);
+  if (state.repayments.length === 0) {
+    state.nextRepaymentId = 1;
+    addRepayment();
+  } else {
+    renderRepayments();
+    recalculateAll();
+    saveState();
+  }
+}
+
+function updateRepayment(id, field, value) {
+  let r = state.repayments.find(x => x.id === id);
+  if (!r) return;
+  if (field === 'name') r.name = value;
+  if (field === 'date') r.date = value;
+  if (field === 'type') r.type = value;
+  if (field === 'amount') r.amount = parseNum(value);
+  renderRepayments();
+  recalculateAll();
+  saveState();
+}
+
+function renderRepayments() {
+  let tbody = document.getElementById('repaymentTbody');
+  tbody.innerHTML = '';
+
+  state.repayments.forEach((r) => {
+    let tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="text" class="name-input" value="${r.name}" onchange="updateRepayment(${r.id}, 'name', this.value)"></td>
+      <td><input type="date" value="${r.date}" onchange="updateRepayment(${r.id}, 'date', this.value)"></td>
+      <td>
+        <select onchange="updateRepayment(${r.id}, 'type', this.value)">
+          <option value="public" ${r.type === 'public' ? 'selected' : ''}>对公回款</option>
+          <option value="private" ${r.type === 'private' ? 'selected' : ''}>对私回款</option>
+        </select>
+      </td>
+      <td><input type="number" value="${r.amount || ''}" placeholder="0.00" step="0.01" onchange="updateRepayment(${r.id}, 'amount', this.value)"></td>
+      <td><button class="delete-btn" onclick="removeRepayment(${r.id})">×</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// ==================== 核心清算计算 ====================
+function calculateClearing() {
+  let settings = getSettings();
+
+  let batches = state.loans
+    .filter(l => l.principal > 0 && l.startDate)
+    .map(l => ({
+      id: l.id,
+      name: l.name || `垫资${l.id}`,
+      principal: l.principal,
+      balance: l.principal,
+      monthlyRate: l.monthlyRate / 100,
+      startDate: l.startDate,
+      lastSettledDate: l.startDate,
+      totalInterest: 0,
+      totalPrincipalRepaid: 0,
+      status: 'pending',
+      priority: l.priority,
+      taxLossMethod: l.taxLossMethod || 'backend'
+    }));
+
+  if (batches.length === 0) return { batches: [], records: [], totalRepaid: 0, totalActual: 0 };
+
+  if (settings.repaymentOrder === 'time') {
+    batches.sort((a, b) => a.startDate.localeCompare(b.startDate));
+  } else if (settings.repaymentOrder === 'rate') {
+    batches.sort((a, b) => b.monthlyRate - a.monthlyRate);
+  } else if (settings.repaymentOrder === 'custom') {
+    // 自定义顺序：按priority从小到大排序（数字小的先还）
+    batches.sort((a, b) => (a.priority || Infinity) - (b.priority || Infinity));
+  }
+
+  let repayments = state.repayments
+    .filter(r => r.amount > 0 && r.date)
+    .map(r => ({ ...r }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  let records = [];
+  let totalRepaid = 0;
+  let totalActual = 0;
+  let totalOverflow = 0;
+
+  // 2.0: 自定义税损模式下的后端税损统计
+  let totalBackendTaxLoss = 0;
+
+  for (let repayment of repayments) {
+    totalRepaid += repayment.amount;
+
+    let isPublic = repayment.type === 'public';
+
+    // 步骤1：先用回款金额（不扣税）冲减各垫资
+    let remaining = repayment.amount;
+    let backendRepaidTotal = 0; // 记录冲减后端垫资的总额
+
+    for (let batch of batches) {
+      if (remaining < 0.001) break;
+      if (batch.balance < 0.001) continue;
+
+      let days = daysBetween(batch.lastSettledDate, repayment.date);
+      if (days < 0) days = 0;
+
+      let dailyRate = batch.monthlyRate * 12 / 365;
+      let interest = batch.balance * dailyRate * days;
+
+      let interestPaid = Math.min(remaining, interest);
+      remaining -= interestPaid;
+
+      let principalPaid = Math.min(remaining, batch.balance);
+      remaining -= principalPaid;
+
+      batch.balance -= principalPaid;
+      batch.totalInterest += interestPaid;
+      batch.totalPrincipalRepaid += principalPaid;
+      batch.lastSettledDate = repayment.date;
+
+      if (batch.balance < 0.001) {
+        batch.status = 'cleared';
+      }
+
+      // 2.0: 统计后端垫资的冲减金额（用于后续计算税损）
+      if (settings.taxLossMethod === 'custom' && isPublic) {
+        if (batch.taxLossMethod === 'backend') {
+          backendRepaidTotal += interestPaid + principalPaid;
+        }
+      }
+
+      records.push({
+        repaymentName: repayment.name || `回款${repayment.id}`,
+        repaymentDate: repayment.date,
+        batchName: batch.name,
+        days: days,
+        interest: interest,
+        interestPaid: interestPaid,
+        principalPaid: principalPaid,
+        balanceAfter: batch.balance,
+        repaymentAmount: repayment.amount,
+        // 2.0: actualAmount 稍后统一计算
+        actualAmount: null,
+        repaymentType: repayment.type,
+        remainingOverflow: remaining,
+        isBackendTaxLossRecord: false
+      });
+    }
+
+    // 步骤2：计算实际入账
+    let actualAmount = repayment.amount;
+    if (settings.taxLossMethod === 'backend' && isPublic) {
+      // 统一后端模式：整个回款扣税
+      actualAmount = repayment.amount * (1 - settings.taxLossRate);
+    } else if (settings.taxLossMethod === 'custom' && isPublic) {
+      // 1.2 自定义模式：只对后端垫资的冲减部分扣税
+      let backendTaxLoss = backendRepaidTotal * settings.taxLossRate;
+      actualAmount = repayment.amount - backendTaxLoss;
+      totalBackendTaxLoss += backendTaxLoss;
+    }
+    totalActual += actualAmount;
+
+    // 回填 actualAmount 到该笔回款的所有记录
+    for (let r of records) {
+      if (r.repaymentName === (repayment.name || `回款${repayment.id}`) &&
+          r.repaymentDate === repayment.date && r.actualAmount === null) {
+        r.actualAmount = actualAmount;
+      }
+    }
+
+    // 如果所有批次都已结清，剩余部分为溢出（基于回款全额）
+    let allCleared = batches.every(b => b.balance < 0.001);
+    if (allCleared && batches.length > 0) {
+      totalOverflow += remaining;
+    }
+  }
+
+  // 2.0: 前端税损记录已从逐笔清算明细中移除
+  // 前端扣税在实际操作中是在借出时直接扣除，不再在清算明细中单独显示
+  let taxLossRecords = [];
+
+  // 合并并按日期排序
+  let allRecords = [...taxLossRecords, ...records].sort((a, b) => {
+    return a.repaymentDate.localeCompare(b.repaymentDate);
+  });
+
+  return { batches, records: allRecords, totalRepaid, totalActual, totalOverflow, totalBackendTaxLoss };
+}
+
+// ==================== 渲染结果 ====================
+function renderResults() {
+  let result = calculateClearing();
+  let settings = getSettings();
+  let rateStr = (settings.taxLossRate * 100).toFixed(1);
+
+  let totalPrincipal = state.loans.reduce((s, l) => s + l.principal, 0);
+  let totalRemaining = result.batches.reduce((s, b) => s + b.balance, 0);
+  let totalInterestPaid = result.batches.reduce((s, b) => s + b.totalInterest, 0);
+  let totalPrincipalPaid = result.batches.reduce((s, b) => s + b.totalPrincipalRepaid, 0);
+
+  // 构建批次结清状态映射
+  let batchStatusMap = {};
+  result.batches.forEach(b => {
+    batchStatusMap[b.name] = b.status;
+  });
+
+  // 税损计算
+  let taxLossAmount = 0;
+  let taxLossTooltip = '';
+  let frontendTaxLossAmount = 0;
+  if (settings.taxLossMethod === 'backend') {
+    // 后端：统计已扣税损 = 已回对公总额 - 对公实际入账
+    let publicRepaid = state.repayments
+      .filter(r => r.type === 'public' && r.amount > 0)
+      .reduce((s, r) => s + r.amount, 0);
+    let publicActual = publicRepaid * (1 - settings.taxLossRate);
+    taxLossAmount = publicRepaid - publicActual;
+    taxLossTooltip = `后端计税损模式\\n对公回款逐笔扣除 ${rateStr}% 税损\\n已回对公 ${fmt(publicRepaid)} × ${rateStr}% = ${fmt(taxLossAmount)}`;
+  } else if (settings.taxLossMethod === 'frontend') {
+    // 前端：已扣税损 = 垫资总额 × 税损比例（借出时已扣除）
+    taxLossAmount = totalPrincipal * settings.taxLossRate;
+    taxLossTooltip = `前端计税损模式\\n垫资支出时一次性扣除 ${rateStr}%\\n垫资总额 ${fmt(totalPrincipal)} × ${rateStr}% = ${fmt(taxLossAmount)}\\n实际付出 = ${fmt(totalPrincipal - taxLossAmount)}`;
+  } else if (settings.taxLossMethod === 'custom') {
+    // 1.2 自定义模式
+    let backendTaxLoss = result.totalBackendTaxLoss || 0;
+    let frontendTotal = state.loans
+      .filter(l => l.taxLossMethod === 'frontend')
+      .reduce((s, l) => s + l.principal, 0);
+    frontendTaxLossAmount = frontendTotal * settings.taxLossRate;
+    taxLossAmount = backendTaxLoss;
+    taxLossTooltip = `自定义计税损模式\\n后端垫资冲减扣税: ${fmt(backendTaxLoss)}\\n前端垫资借出时已扣: ${fmt(frontendTaxLossAmount)}`;
+  }
+
+  // 溢出金额（多回款）
+  let overflowAmount = result.totalOverflow;
+
+  let summaryHtml = `
+    <div class="summary-item">
+      <div class="label">垫资总额</div>
+      <div class="value">${fmt(totalPrincipal)}</div>
+      <div class="tooltip">所有垫资本金之和</div>
+    </div>
+    <!-- 2.0: 已回总额、实际入账、已还利息、已还本金已整合到逐笔清算明细表头中 -->
+    ${settings.taxLossMethod === 'backend' ? `
+    <div class="summary-item">
+      <div class="label">已扣税损</div>
+      <div class="value warning">${fmt(taxLossAmount)}</div>
+      <div class="tooltip">${taxLossTooltip.replace(/\\n/g, '<br>')}</div>
+    </div>` : settings.taxLossMethod === 'frontend' ? `
+    <div class="summary-item">
+      <div class="label">已扣税损（借出时扣除）</div>
+      <div class="value warning">${fmt(taxLossAmount)}</div>
+      <div class="tooltip">${taxLossTooltip.replace(/\\n/g, '<br>')}</div>
+    </div>` : `
+    <div class="summary-item">
+      <div class="label">已扣税损（后端）</div>
+      <div class="value warning">${fmt(taxLossAmount)}</div>
+      <div class="tooltip">${taxLossTooltip.replace(/\\n/g, '<br>')}</div>
+    </div>`}
+    <div class="summary-item">
+      <div class="label">剩余本金</div>
+      <div class="value ${totalRemaining > 0 ? 'danger' : 'success'}">${fmt(totalRemaining)}</div>
+      <div class="tooltip">${totalRemaining > 0 ? '尚未收回的本金余额' : '本金已全部收回'}</div>
+    </div>
+    ${overflowAmount > 0.001 ? `
+    <div class="summary-item">
+      <div class="label">多回款（溢出）</div>
+      <div class="value success">+${fmt(overflowAmount)}</div>
+      <div class="tooltip">所有垫资已结清后仍有剩余\\n实际入账超额 ${fmt(overflowAmount)} 元</div>
+    </div>` : ''}
+  `;
+  // 2.0: summary-box 已替换为图形化看板，renderDashboard() 负责渲染
+
+  // 清算明细
+  let tbody = document.getElementById('clearingTbody');
+  let tfoot = document.getElementById('clearingTfoot');
+  if (result.records.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="12" class="empty-state">暂无清算数据，请录入垫资和回款信息</td></tr>';
+    if (tfoot) tfoot.style.display = 'none';
+  } else {
+    // 2.0: 计算各列汇总值，用于显示在表格底部tfoot中
+    let sumInterest = result.records.reduce((s, r) => s + r.interest, 0);
+    let sumInterestPaid = result.records.reduce((s, r) => s + r.interestPaid, 0);
+    let sumPrincipalPaid = result.records.reduce((s, r) => s + r.principalPaid, 0);
+
+    // 回款金额、入账金额、税损需要去重（同一笔回款可能冲减多个垫资）
+    let repaymentMap = {};
+    result.records.forEach(r => {
+      let key = r.repaymentName + '|' + r.repaymentDate;
+      if (!repaymentMap[key]) {
+        repaymentMap[key] = {
+          repaymentAmount: r.repaymentAmount,
+          actualAmount: r.actualAmount,
+          taxLoss: r.repaymentAmount - r.actualAmount
+        };
+      }
+    });
+    let sumRepayment = Object.values(repaymentMap).reduce((s, v) => s + v.repaymentAmount, 0);
+    let sumActual = Object.values(repaymentMap).reduce((s, v) => s + v.actualAmount, 0);
+    let sumTaxLoss = Object.values(repaymentMap).reduce((s, v) => s + v.taxLoss, 0);
+
+    tbody.innerHTML = result.records.map(r => {
+      let isCleared = batchStatusMap[r.batchName] === 'cleared';
+      let batchColor = isCleared ? 'color:#2e7d32;font-weight:600;' : '';
+      let taxLoss = r.repaymentAmount - r.actualAmount;
+
+      return `
+        <tr>
+          <td class="text-left">${r.repaymentName}</td>
+          <td class="text-left">${r.repaymentDate}</td>
+          <td class="text-left" style="${batchColor}">${r.batchName}</td>
+          <td class="text-right">${r.days}</td>
+          <td class="text-right">${fmt(r.interest)}</td>
+          <td class="text-right">${fmt(r.interestPaid)}</td>
+          <td class="text-right">${fmt(r.principalPaid)}</td>
+          <td class="text-right">${fmt(r.repaymentAmount)}</td>
+          <td class="text-right">${fmt(taxLoss)}</td>
+          <td class="text-right">${fmt(r.actualAmount)}</td>
+          <td class="text-left"><span class="tag ${r.repaymentType === 'public' ? 'tag-public' : 'tag-private'}">${r.repaymentType === 'public' ? '对公' : '对私'}</span></td>
+          <td class="text-right">${fmt(r.balanceAfter)}</td>
+        </tr>
+      `;
+    }).join('');
+
+    // 2.0: 汇总行显示在tfoot中
+    if (tfoot) {
+      tfoot.style.display = '';
+      tfoot.innerHTML = `
+        <tr>
+          <td class="text-left">合计</td>
+          <td class="text-left">—</td>
+          <td class="text-left">—</td>
+          <td class="text-right">—</td>
+          <td class="text-right">${fmt(sumInterest)}</td>
+          <td class="text-right">${fmt(sumInterestPaid)}</td>
+          <td class="text-right">${fmt(sumPrincipalPaid)}</td>
+          <td class="text-right">${fmt(sumRepayment)}</td>
+          <td class="text-right">${fmt(sumTaxLoss)}</td>
+          <td class="text-right">${fmt(sumActual)}</td>
+          <td class="text-left">—</td>
+          <td class="text-right">—</td>
+        </tr>
+      `;
+    }
+  }
+
+  // 2.0: 渲染回款进度看板
+  renderDashboard(result);
+}
+
+// ==================== 预估尾款 ====================
+function calculateEstimate() {
+  let targetDate = document.getElementById('targetDate').value;
+  if (!targetDate) {
+    document.getElementById('estimateResult').innerHTML = '<p style="color:#C17B74;">请先选择目标结清日期</p>';
+    return;
+  }
+
+  let result = calculateClearing();
+  let settings = getSettings();
+
+  let totalRemainingPrincipal = 0;
+  let clearedInterest = 0;      // 已部分清算垫资新增利息（lastSettledDate > startDate）
+  let unclearedInterest = 0;    // 未清算垫资累计利息（lastSettledDate === startDate）
+  let clearedNames = [];        // 已清算垫资名称列表
+  let unclearedNames = [];      // 未清算垫资名称列表
+
+  for (let batch of result.batches) {
+    if (batch.balance < 0.001) continue;
+    totalRemainingPrincipal += batch.balance;
+
+    let days = daysBetween(batch.lastSettledDate, targetDate);
+    if (days < 0) days = 0;
+
+    let dailyRate = batch.monthlyRate * 12 / 365;
+    let interest = batch.balance * dailyRate * days;
+
+    // 区分已清算和未清算垫资
+    if (batch.lastSettledDate !== batch.startDate) {
+      clearedInterest += interest;
+      clearedNames.push(batch.name);
+    } else {
+      unclearedInterest += interest;
+      unclearedNames.push(batch.name);
+    }
+  }
+
+  let principal = totalRemainingPrincipal;
+  let totalAdditionalInterest = clearedInterest + unclearedInterest;
+  let totalDue = principal + totalAdditionalInterest;
+
+  let html = '<div class="estimate-result">';
+
+  if (principal < 0.001) {
+    html += `
+      <div class="estimate-row">
+        <span>当前状态</span>
+        <span class="amt" style="color:#2e7d32;">已全部结清</span>
+      </div>
+    `;
+  } else {
+    html += `
+      <div class="estimate-row">
+        <span>截至目标日剩余本金</span>
+        <span class="amt">${fmt(principal)}</span>
+      </div>
+      <div class="estimate-row">
+        <span>目标日应付利息合计</span>
+        <span class="amt">${fmt(totalAdditionalInterest)}</span>
+      </div>
+      <div class="estimate-row" style="margin-left:12px;padding-left:10px;border-left:2px solid #e0e0e0;color:#888;font-size:13px;">
+        <span>已部分清算垫资新增利息${clearedNames.length > 0 ? '（' + clearedNames.join('、') + '）' : ''}</span>
+        <span class="amt" style="font-size:13px;">${fmt(clearedInterest)}</span>
+      </div>
+      <div class="estimate-row" style="margin-left:12px;padding-left:10px;border-left:2px solid #e0e0e0;color:#888;font-size:13px;">
+        <span>未清算垫资累计利息${unclearedNames.length > 0 ? '（' + unclearedNames.join('、') + '）' : ''}</span>
+        <span class="amt" style="font-size:13px;">${fmt(unclearedInterest)}</span>
+      </div>
+    `;
+
+    if (settings.taxLossMethod === 'backend') {
+      let publicAmount = totalDue / (1 - settings.taxLossRate);
+      html += `
+        <div class="estimate-row" style="font-weight:600;">
+          <span>如对公回款结清，需回款（按${parseFloat((settings.taxLossRate*100).toFixed(1))}%税损预估）</span>
+          <span class="amt" style="font-size:18px;">${fmt(publicAmount)}</span>
+        </div>
+        <div class="estimate-row" style="font-weight:600;">
+          <span>如对私回款结清，需回款（不含税损）</span>
+          <span class="amt" style="font-size:18px;">${fmt(totalDue)}</span>
+        </div>
+      `;
+    } else if (settings.taxLossMethod === 'frontend') {
+      // 前端税损已在借出时扣除，预估只需还本息合计
+      html += `
+        <div class="estimate-row" style="font-weight:600;">
+          <span>全部填平共需回款</span>
+          <span class="amt" style="font-size:18px;">${fmt(totalDue)}</span>
+        </div>
+      `;
+    } else if (settings.taxLossMethod === 'custom') {
+      // 2.0: 自定义模式预估，前端税损已在借出时扣除
+      let backendPublicAmount = totalDue / (1 - settings.taxLossRate);
+      html += `
+        <div class="estimate-row" style="font-weight:600;">
+          <span>如对公回款结清，需回款（按${parseFloat((settings.taxLossRate*100).toFixed(1))}%税损预估）</span>
+          <span class="amt" style="font-size:18px;">${fmt(backendPublicAmount)}</span>
+        </div>
+        <div class="estimate-row" style="font-weight:600;">
+          <span>如对私回款结清，需回款（不含税损）</span>
+          <span class="amt" style="font-size:18px;">${fmt(totalDue)}</span>
+        </div>
+      `;
+    }
+  }
+
+  html += '</div>';
+  document.getElementById('estimateResult').innerHTML = html;
+}
+
+// ==================== 导出功能 ====================
+function exportResult() {
+  let format = document.getElementById('exportFormat').value;
+  if (format === 'html') {
+    exportHtml();
+  } else if (format === 'csv') {
+    exportCsv();
+  } else {
+    exportTxt();
+  }
+}
+
+function exportTxt() {
+  let settings = getSettings();
+  let result = calculateClearing();
+
+  let totalPrincipal = state.loans.reduce((s, l) => s + l.principal, 0);
+  let totalRemaining = result.batches.reduce((s, b) => s + b.balance, 0);
+  let totalInterestPaid = result.batches.reduce((s, b) => s + b.totalInterest, 0);
+
+  let lines = [];
+  lines.push('垫资应收款计算结果');
+  lines.push('================================');
+  lines.push('');
+  lines.push('【全局设置】');
+  let orderLabel = '优先冲减较早发生的借款';
+  if (settings.repaymentOrder === 'rate') orderLabel = '优先冲减利息较高的借款';
+  else if (settings.repaymentOrder === 'custom') orderLabel = '自定义顺序（按指定优先级）';
+  lines.push(`还款顺序: ${orderLabel}`);
+  lines.push(`税损比例: ${(settings.taxLossRate*100).toFixed(1)}%`);
+  let taxLossMethodLabel = '后端扣税（对公逐笔扣）';
+  if (settings.taxLossMethod === 'frontend') taxLossMethodLabel = '前端扣税（结算时额外收）';
+  else if (settings.taxLossMethod === 'custom') taxLossMethodLabel = '自定义（按垫资分别设置）';
+  lines.push(`税损方式: ${taxLossMethodLabel}`);
+  lines.push('');
+
+  lines.push('【垫资信息】');
+  state.loans.forEach((l, i) => {
+    let priorityStr = settings.repaymentOrder === 'custom' && l.priority ? `, 还款顺序: ${l.priority}` : '';
+    let taxLossStr = settings.taxLossMethod === 'custom' && l.taxLossMethod ? `, 税损方式: ${l.taxLossMethod === 'backend' ? '后端' : '前端'}` : '';
+    lines.push(`${i+1}. ${l.name}: 垫资时间 ${l.startDate}, 金额 ${fmt(l.principal)}元, 月利率 ${l.monthlyRate}%, 年化 ${(l.monthlyRate*12).toFixed(2)}%${priorityStr}${taxLossStr}`);
+    if (l.endDate) lines.push(`   回款约定日: ${l.endDate}`);
+    if (l.maturityAmount) lines.push(`   到期应回款: ${fmt(l.maturityAmount)}元`);
+  });
+  lines.push('');
+
+  lines.push('【回款记录】');
+  state.repayments.forEach((r, i) => {
+    lines.push(`${i+1}. ${r.name}: ${r.date} ${r.type==='public'?'对公':'对私'} ${fmt(r.amount)}元`);
+  });
+  lines.push('');
+
+  lines.push('【清算汇总】');
+  lines.push(`垫资总额: ${fmt(totalPrincipal)}`);
+  lines.push(`已回总额: ${fmt(result.totalRepaid)}`);
+  lines.push(`实际入账: ${fmt(result.totalActual)}`);
+  lines.push(`已还利息: ${fmt(totalInterestPaid)}`);
+  lines.push(`剩余本金: ${fmt(totalRemaining)}`);
+  if (settings.taxLossMethod === 'backend') {
+    let publicRepaid = state.repayments.filter(r => r.type === 'public' && r.amount > 0).reduce((s, r) => s + r.amount, 0);
+    lines.push(`已扣税损: ${fmt(publicRepaid * settings.taxLossRate)}`);
+  } else if (settings.taxLossMethod === 'frontend') {
+    lines.push(`已扣税损（借出时扣除）: ${fmt(totalPrincipal * settings.taxLossRate)}`);
+  } else if (settings.taxLossMethod === 'custom') {
+    let backendTaxLoss = result.totalBackendTaxLoss || 0;
+    let frontendTotal = state.loans.filter(l => l.taxLossMethod === 'frontend').reduce((s, l) => s + l.principal, 0);
+    lines.push(`已扣税损（后端）: ${fmt(backendTaxLoss)}`);
+  }
+  lines.push('');
+
+  if (result.records.length > 0) {
+    lines.push('【逐笔清算明细】');
+    lines.push('回款名称 | 回款日期 | 对应垫资 | 天数 | 应付利息 | 实还利息 | 实还本金 | 回款金额 | 入账金额 | 方式 | 该笔余额');
+    result.records.forEach(r => {
+      let typeLabel = r.repaymentType === 'public' ? '对公' : '对私';
+      lines.push(`${r.repaymentName} | ${r.repaymentDate} | ${r.batchName} | ${r.days} | ${fmt(r.interest)} | ${fmt(r.interestPaid)} | ${fmt(r.principalPaid)} | ${fmt(r.repaymentAmount)} | ${fmt(r.actualAmount)} | ${typeLabel} | ${fmt(r.balanceAfter)}`);
+    });
+  }
+
+  let text = lines.join('\n');
+  downloadBlob(text, 'text/plain;charset=utf-8', `垫资应收款计算结果_${todayStr()}.txt`);
+}
+
+function exportHtml() {
+  let settings = getSettings();
+  let result = calculateClearing();
+
+  let totalPrincipal = state.loans.reduce((s, l) => s + l.principal, 0);
+  let totalRemaining = result.batches.reduce((s, b) => s + b.balance, 0);
+  let totalInterestPaid = result.batches.reduce((s, b) => s + b.totalInterest, 0);
+  let totalPrincipalPaid = result.batches.reduce((s, b) => s + b.totalPrincipalRepaid, 0);
+  let rateStr = (settings.taxLossRate * 100).toFixed(1);
+
+  let taxLossAmount = 0;
+  let frontendTaxLossTotal = 0;
+  if (settings.taxLossMethod === 'backend') {
+    let publicRepaid = state.repayments
+      .filter(r => r.type === 'public' && r.amount > 0)
+      .reduce((s, r) => s + r.amount, 0);
+    taxLossAmount = publicRepaid * settings.taxLossRate;
+  } else if (settings.taxLossMethod === 'frontend') {
+    taxLossAmount = totalPrincipal * settings.taxLossRate;
+  } else if (settings.taxLossMethod === 'custom') {
+    taxLossAmount = result.totalBackendTaxLoss || 0;
+    let frontendTotal = state.loans
+      .filter(l => l.taxLossMethod === 'frontend')
+      .reduce((s, l) => s + l.principal, 0);
+    frontendTaxLossTotal = frontendTotal * settings.taxLossRate;
+  }
+
+  let overflowAmount = result.totalOverflow;
+
+  // 看板数据计算
+  let today = todayStr();
+  let loanItems = result.batches.map(batch => {
+    let days = daysBetween(batch.lastSettledDate, today);
+    if (days < 0) days = 0;
+    let dailyRate = batch.monthlyRate * 12 / 365;
+    let additionalInterest = batch.balance * dailyRate * days;
+    let totalDue = batch.principal + batch.totalInterest + additionalInterest;
+    return {
+      name: batch.name,
+      principal: batch.principal,
+      totalInterest: batch.totalInterest + additionalInterest,
+      totalDue: totalDue,
+      startDate: batch.startDate,
+      priority: batch.priority,
+      monthlyRate: batch.monthlyRate
+    };
+  });
+  if (settings.repaymentOrder === 'time') {
+    loanItems.sort((a, b) => a.startDate.localeCompare(b.startDate));
+  } else if (settings.repaymentOrder === 'rate') {
+    loanItems.sort((a, b) => b.monthlyRate - a.monthlyRate);
+  } else if (settings.repaymentOrder === 'custom') {
+    loanItems.sort((a, b) => (a.priority || Infinity) - (b.priority || Infinity));
+  }
+  let totalLoanDue = loanItems.reduce((s, l) => s + l.totalDue, 0);
+
+  let repayMap = {};
+  result.records.forEach(r => {
+    if (r.isTaxLoss) return;
+    let key = r.repaymentName + '|' + r.repaymentDate;
+    if (!repayMap[key]) {
+      repayMap[key] = { name: r.repaymentName, date: r.repaymentDate, amount: 0, type: r.repaymentType, repaymentAmount: r.repaymentAmount, actualAmount: r.actualAmount };
+    }
+    repayMap[key].amount += r.interestPaid + r.principalPaid;
+  });
+  let repayItems = Object.values(repayMap).filter(r => r.amount > 0);
+  repayItems.sort((a, b) => a.date.localeCompare(b.date));
+  let totalRepaid = repayItems.reduce((s, r) => s + r.amount, 0);
+
+  let batchStatusMap = {};
+  result.batches.forEach(b => { batchStatusMap[b.name] = b.status; });
+
+  let targetDate = document.getElementById('targetDate').value;
+  let estimateHtml = '';
+  if (targetDate) {
+    let estimateEl = document.getElementById('estimateResult');
+    if (estimateEl && estimateEl.innerHTML.trim()) {
+      estimateHtml = `<p style="color:#888;font-size:13px;margin-bottom:12px;">按 ${targetDate} 结清预估</p>` + estimateEl.innerHTML;
+    }
+  }
+
+  let nowStr = new Date().toLocaleString('zh-CN');
+
+  let html = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>垫资应收款计算报告 2.0</title>
+<style>
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #f5f7fa; color: #333; line-height: 1.6; padding: 20px; margin: 0; }
+.container { max-width: 1200px; margin: 0 auto; background: #fff; padding: 32px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+h1 { text-align: center; color: #1a1a2e; margin-bottom: 8px; font-size: 24px; }
+.meta { text-align: center; color: #888; font-size: 13px; margin-bottom: 24px; }
+h2 { color: #16213e; margin: 24px 0 12px; font-size: 16px; border-bottom: 2px solid #B3C8CF; padding-bottom: 6px; }
+h3 { color: #333; margin: 16px 0 10px; font-size: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px; }
+th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid #eee; }
+th { background: #f8f9fa; font-weight: 600; color: #555; font-size: 12px; white-space: nowrap; }
+tr:hover td { background: #fafbfc; }
+.summary-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.summary-item { background: #f8f9fa; padding: 12px; border-radius: 8px; text-align: center; }
+.summary-item .label { font-size: 12px; color: #888; margin-bottom: 4px; }
+.summary-item .value { font-size: 18px; font-weight: 600; color: #1a1a2e; }
+.summary-item .value.danger { color: #C17B74; }
+.summary-item .value.success { color: #2e7d32; }
+.summary-item .value.warning { color: #f57c00; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 500; }
+.tag-public { background: #e3f2fd; color: #1565c0; }
+.tag-private { background: #f3e5f5; color: #6a1b9a; }
+.tag-pending { background: #fff3e0; color: #e65100; }
+.tag-cleared { background: #e8f5e9; color: #2e7d32; }
+.text-right { text-align: right; }
+.cleared { color: #2e7d32; font-weight: 600; }
+.tax-loss-row { background: #fff8e1; }
+.tax-loss-row td { color: #e65100; }
+.estimate-result { background: #f0f7ff; border: 1px solid #b3d4fc; border-radius: 8px; padding: 16px; }
+.estimate-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #d0e3f7; }
+.estimate-row:last-child { border-bottom: none; font-weight: 600; font-size: 15px; color: #1a1a2e; margin-top: 8px; padding-top: 8px; border-top: 2px solid #b3d4fc; }
+.estimate-row .amt { font-family: "SF Mono", Monaco, monospace; color: #1a1a2e; font-weight: 600; }
+.section { margin-bottom: 24px; }
+.settings-table td { padding: 8px 12px; }
+.settings-table td:first-child { color: #888; width: 120px; }
+.footer { text-align: center; color: #aaa; font-size: 12px; margin-top: 32px; padding-top: 16px; border-top: 1px solid #eee; }
+.dashboard-bar { height: 32px; border-radius: 6px; overflow: hidden; display: flex; background: #f5f5f5; margin-bottom: 6px; }
+.dashboard-segment { height: 100%; border-right: 1px solid rgba(255,255,255,0.3); }
+.dashboard-segment:last-child { border-right: none; }
+.dashboard-unpaid { height: 100%; background: repeating-linear-gradient(45deg, #f0f0f0, #f0f0f0 8px, #e8e8e8 8px, #e8e8e8 16px); }
+.dashboard-label { font-size: 13px; font-weight: 500; color: #555; margin-bottom: 4px; display: flex; justify-content: space-between; }
+.dashboard-label .num { font-size: 12px; color: #888; font-weight: 400; }
+.dashboard-stat { display: flex; justify-content: center; gap: 32px; margin-top: 12px; padding: 12px; background: #f8f9fa; border-radius: 6px; }
+.dashboard-stat-item { text-align: center; }
+.dashboard-stat-item .v { font-size: 20px; font-weight: 600; color: #1a1a2e; }
+.dashboard-stat-item .l { font-size: 12px; color: #888; }
+.dashboard-legend { display: flex; gap: 16px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #eee; font-size: 12px; color: #666; flex-wrap: wrap; }
+.dashboard-legend-item { display: flex; align-items: center; gap: 4px; }
+.dashboard-legend-color { width: 12px; height: 12px; border-radius: 2px; }
+.dashboard-segment { cursor: pointer; }
+.report-tooltip { display: none; position: fixed; background: #2d2d44; color: #fff; padding: 12px 16px; border-radius: 8px; font-size: 12px; line-height: 1.6; z-index: 1000; pointer-events: none; box-shadow: 0 4px 12px rgba(0,0,0,0.15); white-space: nowrap; }
+.report-tooltip::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 6px solid transparent; border-top-color: #2d2d44; }
+.report-tooltip-title { font-weight: 600; margin-bottom: 6px; font-size: 13px; }
+.report-tooltip-row { display: flex; justify-content: space-between; gap: 24px; }
+.report-tooltip-row span:first-child { color: #aaa; }
+.report-tooltip-row span:last-child { font-weight: 500; }
+.report-tooltip-divider { border-top: 1px solid #444; margin: 6px 0; }
+@media print { body { background: #fff; padding: 0; } .container { box-shadow: none; max-width: 100%; } }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>垫资应收款计算报告 2.0</h1>
+<div class="meta">生成时间：${nowStr}</div>
+
+<div class="section">
+<h2>全局设置</h2>
+<table class="settings-table">
+<tr><td>还款顺序</td><td>${settings.repaymentOrder === 'time' ? '优先冲减较早发生的借款' : settings.repaymentOrder === 'rate' ? '优先冲减利息较高的借款' : '自定义顺序（按指定优先级）'}</td></tr>
+<tr><td>税损比例</td><td>${rateStr}%</td></tr>
+<tr><td>税损方式</td><td>${settings.taxLossMethod === 'backend' ? '后端扣税（对公回款时逐笔扣）' : settings.taxLossMethod === 'frontend' ? '前端扣税（垫资支出时一次性扣除）' : '自定义（按垫资分别设置）'}</td></tr>
+</table>
+</div>
+
+<div class="section">
+<h2>垫资信息</h2>
+<table>
+<thead>
+<tr><th>名称</th><th>垫资时间</th><th>金额（元）</th><th>月利率</th><th>年化利率</th><th>回款约定日</th><th>到期应回款（元）</th>${settings.repaymentOrder === 'custom' ? '<th>还款顺序</th>' : ''}${settings.taxLossMethod === 'custom' ? '<th>税损方式</th>' : ''}</tr>
+</thead>
+<tbody>
+${state.loans.map(l => `<tr>
+<td><strong>${l.name}</strong></td>
+<td>${l.startDate}</td>
+<td class="text-right">${fmt(l.principal)}</td>
+<td class="text-right">${l.monthlyRate}%</td>
+<td class="text-right">${(l.monthlyRate * 12).toFixed(2)}%</td>
+<td>${l.endDate || '-'}</td>
+<td class="text-right">${l.maturityAmount !== null ? fmt(l.maturityAmount) : '-'}</td>
+${settings.repaymentOrder === 'custom' ? `<td class="text-right">${l.priority || '-'}</td>` : ''}
+${settings.taxLossMethod === 'custom' ? `<td>${l.taxLossMethod === 'frontend' ? '前端扣税' : '后端扣税'}</td>` : ''}
+</tr>`).join('')}
+</tbody>
+</table>
+</div>
+
+<div class="section">
+<h2>回款记录</h2>
+<table>
+<thead>
+<tr><th>名称</th><th>回款时间</th><th>方式</th><th>金额（元）</th></tr>
+</thead>
+<tbody>
+${state.repayments.map(r => `<tr>
+<td><strong>${r.name}</strong></td>
+<td>${r.date}</td>
+<td><span class="tag ${r.type === 'public' ? 'tag-public' : 'tag-private'}">${r.type === 'public' ? '对公回款' : '对私回款'}</span></td>
+<td class="text-right">${fmt(r.amount)}</td>
+</tr>`).join('')}
+</tbody>
+</table>
+</div>
+
+<div class="section">
+<h2>清算汇总</h2>
+<div style="margin-bottom:20px;">
+  <div class="dashboard-label"><span>全部借款</span><span class="num">${fmt(totalLoanDue)}</span></div>
+  <div class="dashboard-bar">
+    ${loanItems.map((item, idx) => {
+      let ratio = totalLoanDue > 0 ? (item.totalDue / totalLoanDue * 100) : 0;
+      let colors = ['#FFF9D2','#FFEBCC','#FFD8A8','#FFC078','#FFA94D','#FF922B'];
+      return `<div class="dashboard-segment" style="width:${ratio.toFixed(2)}%;background:${colors[idx % colors.length]};" data-tip="loan" data-name="${escapeHtml(item.name)}" data-principal="${fmt(item.principal)}" data-interest="${fmt(item.totalInterest)}" data-total="${fmt(item.totalDue)}" data-ratio="${(item.totalDue / totalLoanDue * 100).toFixed(1)}"></div>`;
+    }).join('')}
+  </div>
+</div>
+<div style="margin-bottom:20px;">
+  <div class="dashboard-label"><span>全部还款</span><span class="num">${fmt(totalRepaid)}</span></div>
+  <div class="dashboard-bar">
+    ${repayItems.map((item, idx) => {
+      let ratio = totalLoanDue > 0 ? (item.amount / totalLoanDue * 100) : 0;
+      let colors = ['#E7F5FF','#BFDDF0','#8CC0EB','#5CA8E0','#3B9BD8','#228BE6'];
+      return `<div class="dashboard-segment" style="width:${ratio.toFixed(2)}%;background:${colors[idx % colors.length]};" data-tip="repay" data-name="${escapeHtml(item.name)}" data-date="${item.date}" data-rtype="${item.type}" data-repayment="${fmt(item.repaymentAmount)}" data-actual="${fmt(item.actualAmount)}" data-ratio="${(item.amount / totalLoanDue * 100).toFixed(1)}"></div>`;
+    }).join('')}
+    ${(() => {
+      let unpaidRatio = totalLoanDue > 0 ? Math.max(0, 100 - (totalRepaid / totalLoanDue * 100)) : 100;
+      if (unpaidRatio > 0.01) {
+        return `<div class="dashboard-unpaid" style="width:${unpaidRatio.toFixed(2)}%;"></div>`;
+      }
+      return '';
+    })()}
+  </div>
+</div>
+<div class="dashboard-stat">
+  <div class="dashboard-stat-item"><div class="v">${fmt(totalLoanDue)}</div><div class="l">应还本息</div></div>
+  <div class="dashboard-stat-item"><div class="v" style="color:#2e7d32;">${fmt(totalRepaid)}</div><div class="l">已还本息</div></div>
+  <div class="dashboard-stat-item"><div class="v" style="color:#C17B74;">${fmt(Math.max(0, totalLoanDue - totalRepaid))}</div><div class="l">待还本息</div></div>
+  <div class="dashboard-stat-item"><div class="v" style="color:#f57c00;">${totalLoanDue > 0 ? (totalRepaid / totalLoanDue * 100).toFixed(1) : 0}%</div><div class="l">回款进度</div></div>
+  ${taxLossAmount > 0.001 ? `<div class="dashboard-stat-item"><div class="v" style="color:#f57c00;">${fmt(taxLossAmount)}</div><div class="l">${settings.taxLossMethod === 'backend' ? '已扣税损' : settings.taxLossMethod === 'frontend' ? '已扣税损' : '已扣税损（后端）'}</div></div>` : ''}
+  ${totalRemaining > 0.001 ? `<div class="dashboard-stat-item"><div class="v" style="color:#C17B74;">${fmt(totalRemaining)}</div><div class="l">剩余本金</div></div>` : ''}
+  ${overflowAmount > 0.001 ? `<div class="dashboard-stat-item"><div class="v" style="color:#2e7d32;">+${fmt(overflowAmount)}</div><div class="l">多回款（溢出）</div></div>` : ''}
+</div>
+<div class="dashboard-legend">
+  ${loanItems.map((item, idx) => {
+    let colors = ['#FFF9D2','#FFEBCC','#FFD8A8','#FFC078','#FFA94D','#FF922B'];
+    return `<div class="dashboard-legend-item"><div class="dashboard-legend-color" style="background:${colors[idx % colors.length]};"></div><span>${item.name}</span></div>`;
+  }).join('')}
+  <div class="dashboard-legend-item"><div class="dashboard-legend-color" style="background:#8CC0EB;"></div><span>已还款</span></div>
+  <div class="dashboard-legend-item"><div class="dashboard-legend-color" style="background:repeating-linear-gradient(45deg,#f0f0f0,#f0f0f0 4px,#e8e8e8 4px,#e8e8e8 8px);"></div><span>待还款</span></div>
+</div>
+</div>
+
+<div class="section">
+<h3>逐笔清算明细</h3>
+<table>
+<thead>
+<tr><th>回款名称</th><th>回款日期</th><th>对应垫资</th><th>计息天数</th><th>应付利息</th><th>实还利息</th><th>实还本金</th><th>回款金额</th><th>入账金额</th><th>方式</th><th>该笔余额</th></tr>
+</thead>
+<tbody>
+${result.records.length === 0 ? '<tr><td colspan="11" style="text-align:center;color:#888;padding:20px;">暂无清算数据</td></tr>' : result.records.map(r => {
+  let isCleared = batchStatusMap[r.batchName] === 'cleared';
+  return `<tr>
+<td>${r.repaymentName}</td>
+<td>${r.repaymentDate}</td>
+<td class="${isCleared ? 'cleared' : ''}">${r.batchName}</td>
+<td class="text-right">${r.days}</td>
+<td class="text-right">${fmt(r.interest)}</td>
+<td class="text-right">${fmt(r.interestPaid)}</td>
+<td class="text-right">${fmt(r.principalPaid)}</td>
+<td class="text-right">${fmt(r.repaymentAmount)}</td>
+<td class="text-right">${fmt(r.actualAmount)}</td>
+<td><span class="tag ${r.repaymentType === 'public' ? 'tag-public' : 'tag-private'}">${r.repaymentType === 'public' ? '对公' : '对私'}</span></td>
+<td class="text-right">${fmt(r.balanceAfter)}</td>
+</tr>`;
+}).join('')}
+</tbody>
+</table>
+</div>
+
+${estimateHtml ? `<div class="section">
+<h2>预估尾款</h2>
+${estimateHtml}
+</div>` : ''}
+
+<script>
+(function() {
+  let tooltip = document.createElement('div');
+  tooltip.className = 'report-tooltip';
+  document.body.appendChild(tooltip);
+
+  function showTooltip(el, e) {
+    let tip = el.dataset.tip;
+    let html = '';
+    if (tip === 'loan') {
+      html = '<div class="report-tooltip-title">' + el.dataset.name + '</div>';
+      html += '<div class="report-tooltip-row"><span>本金</span><span>' + el.dataset.principal + '</span></div>';
+      html += '<div class="report-tooltip-row"><span>应付利息</span><span>' + el.dataset.interest + '</span></div>';
+      html += '<div class="report-tooltip-row"><span>应还本息</span><span>' + el.dataset.total + '</span></div>';
+      html += '<div class="report-tooltip-row"><span>占比</span><span>' + el.dataset.ratio + '%</span></div>';
+    } else if (tip === 'repay') {
+      html = '<div class="report-tooltip-title">' + el.dataset.name + '</div>';
+      html += '<div class="report-tooltip-row"><span>回款日期</span><span>' + el.dataset.date + '</span></div>';
+      html += '<div class="report-tooltip-row"><span>方式</span><span>' + (el.dataset.rtype === 'public' ? '对公回款' : '对私回款') + '</span></div>';
+      html += '<div class="report-tooltip-row"><span>回款金额</span><span>' + el.dataset.repayment + '</span></div>';
+      html += '<div class="report-tooltip-row"><span>入账金额</span><span>' + el.dataset.actual + '</span></div>';
+      html += '<div class="report-tooltip-row"><span>占比</span><span>' + el.dataset.ratio + '%</span></div>';
+    }
+    tooltip.innerHTML = html;
+    tooltip.style.display = 'block';
+    positionTooltip(e);
+  }
+
+  function positionTooltip(e) {
+    let left = e.clientX - tooltip.offsetWidth / 2;
+    let top = e.clientY - tooltip.offsetHeight - 12;
+    if (left < 8) left = 8;
+    if (left + tooltip.offsetWidth > window.innerWidth - 8) left = window.innerWidth - tooltip.offsetWidth - 8;
+    if (top < 8) top = e.clientY + 16;
+    tooltip.style.left = left + 'px';
+    tooltip.style.top = top + 'px';
+  }
+
+  document.querySelectorAll('.dashboard-segment[data-tip]').forEach(function(el) {
+    el.addEventListener('mouseenter', function(e) { showTooltip(this, e); });
+    el.addEventListener('mousemove', function(e) { positionTooltip(e); });
+    el.addEventListener('mouseleave', function() { tooltip.style.display = 'none'; });
+  });
+})();
+<\/script>
+
+</body>
+</html>`;
+
+  downloadBlob(html, 'text/html;charset=utf-8', `垫资应收款计算报告_${todayStr()}.html`);
+}
+
+// ==================== 2.0 回款进度看板 ====================
+function renderDashboard(result) {
+  let container = document.getElementById('dashboardContainer');
+  if (!container) return;
+
+  // 隐藏看板如果没有数据
+  if (result.batches.length === 0) {
+    container.style.display = 'none';
+    return;
+  }
+  container.style.display = 'block';
+
+  let today = todayStr();
+  let settings = getSettings();
+
+  // 计算每笔垫资到今天为止的应还本息
+  let loanItems = result.batches.map(batch => {
+    let days = daysBetween(batch.lastSettledDate, today);
+    if (days < 0) days = 0;
+    let dailyRate = batch.monthlyRate * 12 / 365;
+    let additionalInterest = batch.balance * dailyRate * days;
+    let totalDue = batch.principal + batch.totalInterest + additionalInterest;
+    let remainingDue = totalDue - batch.totalPrincipalRepaid - batch.totalInterest;
+    return {
+      name: batch.name,
+      principal: batch.principal,
+      totalInterest: batch.totalInterest + additionalInterest,
+      totalDue: totalDue,
+      remainingDue: remainingDue,
+      paidAmount: batch.totalPrincipalRepaid + batch.totalInterest,
+      startDate: batch.startDate,
+      priority: batch.priority,
+      monthlyRate: batch.monthlyRate
+    };
+  });
+
+  // 按全局设置排序垫资（与还款顺序一致）
+  if (settings.repaymentOrder === 'time') {
+    loanItems.sort((a, b) => a.startDate.localeCompare(b.startDate));
+  } else if (settings.repaymentOrder === 'rate') {
+    loanItems.sort((a, b) => b.monthlyRate - a.monthlyRate);
+  } else if (settings.repaymentOrder === 'custom') {
+    loanItems.sort((a, b) => (a.priority || Infinity) - (b.priority || Infinity));
+  }
+
+  // 计算总应还
+  let totalLoanDue = loanItems.reduce((s, l) => s + l.totalDue, 0);
+
+  // 计算每笔回款的有效还款（同一笔回款可能冲减多个垫资，需要汇总）
+  let repayMap = {};
+  result.records.forEach(r => {
+    if (r.isTaxLoss) return;
+    let key = r.repaymentName + '|' + r.repaymentDate;
+    if (!repayMap[key]) {
+      repayMap[key] = {
+        name: r.repaymentName,
+        date: r.repaymentDate,
+        amount: 0,
+        type: r.repaymentType,
+        interestPaid: 0,
+        principalPaid: 0,
+        repaymentAmount: r.repaymentAmount,
+        actualAmount: r.actualAmount
+      };
+    }
+    repayMap[key].amount += r.interestPaid + r.principalPaid;
+    repayMap[key].interestPaid += r.interestPaid;
+    repayMap[key].principalPaid += r.principalPaid;
+  });
+  let repayItems = Object.values(repayMap).filter(r => r.amount > 0);
+  // 按时间排序
+  repayItems.sort((a, b) => a.date.localeCompare(b.date));
+
+  // 计算总已还
+  let totalRepaid = repayItems.reduce((s, r) => s + r.amount, 0);
+
+  // 渲染借款条
+  let loanColors = ['segment-loan-1', 'segment-loan-2', 'segment-loan-3', 'segment-loan-4', 'segment-loan-5', 'segment-loan-6'];
+  let loanBarHtml = '';
+  let loanLegendHtml = '';
+  loanItems.forEach((item, idx) => {
+    let ratio = totalLoanDue > 0 ? (item.totalDue / totalLoanDue * 100) : 0;
+    let colorClass = loanColors[idx % loanColors.length];
+    loanBarHtml += `<div class="bar-segment ${colorClass}" style="width:${ratio.toFixed(2)}%;" data-tip="loan" data-name="${escapeHtml(item.name)}" data-date="${item.startDate}" data-principal="${item.principal}" data-interest="${item.totalInterest}" data-total="${item.totalDue}" data-paid="${item.paidAmount}" data-remaining="${item.remainingDue}" data-ratio="${(item.totalDue / totalLoanDue * 100).toFixed(1)}">&nbsp;</div>`;
+    // V2.2 获取实际背景色用于图例（同步 ColorHunt 暖色系）
+    let bgColors = ['#FFF9D2','#FFEBCC','#FFD8A8','#FFC078','#FFA94D','#FF922B'];
+    loanLegendHtml += `
+      <div class="dashboard-legend-item">
+        <div class="dashboard-legend-color" style="background:${bgColors[idx % bgColors.length]}"></div>
+        <span>${escapeHtml(item.name)}</span>
+      </div>
+    `;
+  });
+  document.getElementById('loanBar').innerHTML = loanBarHtml;
+  document.getElementById('loanBarStat').innerHTML = `
+    <div class="number">${fmt(totalLoanDue)}</div>
+    <div class="desc">借款本息合计</div>
+  `;
+
+  // 渲染还款条
+  let repayColors = ['segment-repay-1', 'segment-repay-2', 'segment-repay-3', 'segment-repay-4', 'segment-repay-5', 'segment-repay-6'];
+  let repayBarHtml = '';
+  repayItems.forEach((item, idx) => {
+    let ratio = totalLoanDue > 0 ? (item.amount / totalLoanDue * 100) : 0;
+    let colorClass = repayColors[idx % repayColors.length];
+    repayBarHtml += `<div class="bar-segment ${colorClass}" style="width:${ratio.toFixed(2)}%;" data-tip="repay" data-name="${escapeHtml(item.name)}" data-date="${item.date}" data-amount="${item.amount}" data-rtype="${item.type}" data-repayment="${item.repaymentAmount}" data-actual="${item.actualAmount}" data-principal="${item.principalPaid}" data-interest="${item.interestPaid}" data-ratio="${(item.amount / totalLoanDue * 100).toFixed(1)}">&nbsp;</div>`;
+  });
+  // 未还部分
+  let unpaidRatio = totalLoanDue > 0 ? Math.max(0, 100 - (totalRepaid / totalLoanDue * 100)) : 100;
+  if (unpaidRatio > 0.01) {
+    repayBarHtml += `<div class="unpaid-gap" style="width:${unpaidRatio.toFixed(2)}%;"></div>`;
+  }
+  document.getElementById('repayBar').innerHTML = repayBarHtml;
+  let repayPercent = totalLoanDue > 0 ? (totalRepaid / totalLoanDue * 100).toFixed(1) : 0;
+  document.getElementById('repayBarStat').innerHTML = `
+    <div class="number" style="color:#2e7d32;">${fmt(totalRepaid)}</div>
+    <div class="desc">已还 ${repayPercent}%</div>
+  `;
+
+  // 渲染刻度
+  document.getElementById('dashboardScale').innerHTML = `
+    <div class="dashboard-scale-mark">0%</div>
+    <div class="dashboard-scale-mark">25%</div>
+    <div class="dashboard-scale-mark">50%</div>
+    <div class="dashboard-scale-mark">75%</div>
+    <div class="dashboard-scale-mark">100%</div>
+  `;
+
+  // 渲染汇总
+  document.getElementById('dashboardSummary').innerHTML = `
+    <div class="dashboard-summary-item">
+      <div class="value">${fmt(totalLoanDue)}</div>
+      <div class="label">应还本息</div>
+    </div>
+    <div class="dashboard-summary-item">
+      <div class="value" style="color:#2e7d32;">${fmt(totalRepaid)}</div>
+      <div class="label">已还本息</div>
+    </div>
+    <div class="dashboard-summary-item">
+      <div class="value" style="color:#C17B74;">${fmt(Math.max(0, totalLoanDue - totalRepaid))}</div>
+      <div class="label">待还本息</div>
+    </div>
+    <div class="dashboard-summary-item">
+      <div class="value" style="color:#f57c00;">${repayPercent}%</div>
+      <div class="label">回款进度</div>
+    </div>
+  `;
+
+  // 渲染图例
+  document.getElementById('dashboardLegend').innerHTML = loanLegendHtml + `
+    <div class="dashboard-legend-item">
+      <div class="dashboard-legend-color" style="background:#8CC0EB"></div>
+      <span>已还款</span>
+    </div>
+    <div class="dashboard-legend-item">
+      <div class="dashboard-legend-color" style="background: repeating-linear-gradient(45deg,#f0f0f0,#f0f0f0 4px,#e8e8e8 4px,#e8e8e8 8px)"></div>
+      <span>待还款</span>
+    </div>
+  `;
+
+}
+
+// ==================== 看板 tooltip 事件委托 ====================
+function initDashboardEvents() {
+  let tooltip = document.getElementById('dashboardTooltip');
+  const container = document.getElementById('dashboardContainer');
+  if (!container) return;
+
+  // V2.1 fix: tooltip 元素位于 script 标签之后，init() 执行时可能尚不存在，动态创建
+  if (!tooltip) {
+    tooltip = document.createElement('div');
+    tooltip.className = 'dashboard-tooltip';
+    tooltip.id = 'dashboardTooltip';
+    document.body.appendChild(tooltip);
+  }
+
+  // 避免重复绑定
+  if (container._dashboardEventsBound) return;
+  container._dashboardEventsBound = true;
+
+  function positionTooltip(e) {
+    let left = e.clientX - tooltip.offsetWidth / 2;
+    let top = e.clientY - tooltip.offsetHeight - 12;
+    // 边界检查
+    if (left < 8) left = 8;
+    if (left + tooltip.offsetWidth > window.innerWidth - 8) {
+      left = window.innerWidth - tooltip.offsetWidth - 8;
+    }
+    if (top < 8) {
+      top = e.clientY + 16;
+    }
+    tooltip.style.left = left + 'px';
+    tooltip.style.top = top + 'px';
+  }
+
+  container.addEventListener('mouseover', (e) => {
+    const seg = e.target.closest('.bar-segment');
+    if (!seg) return;
+
+    const d = seg.dataset;
+    let html = '';
+
+    if (d.tip === 'loan') {
+      html = `
+        <div class="dashboard-tooltip-title">${d.name}</div>
+        <div class="dashboard-tooltip-row"><span>垫资日期</span><span>${d.date}</span></div>
+        <div class="dashboard-tooltip-row"><span>本金</span><span>${fmt(parseFloat(d.principal))}</span></div>
+        <div class="dashboard-tooltip-row"><span>应付利息</span><span>${fmt(parseFloat(d.interest))}</span></div>
+        <div class="dashboard-tooltip-divider"></div>
+        <div class="dashboard-tooltip-row"><span>本息合计</span><span>${fmt(parseFloat(d.total))}</span></div>
+        <div class="dashboard-tooltip-row"><span>已还</span><span>${fmt(parseFloat(d.paid))}</span></div>
+        <div class="dashboard-tooltip-row"><span>待还</span><span>${fmt(parseFloat(d.remaining))}</span></div>
+        <div class="dashboard-tooltip-row"><span>占比</span><span>${d.ratio}%</span></div>
+      `;
+    } else if (d.tip === 'repay') {
+      let typeLabel = d.rtype === 'public' ? '对公回款' : '对私回款';
+      html = `
+        <div class="dashboard-tooltip-title">${d.name} (${typeLabel})</div>
+        <div class="dashboard-tooltip-row"><span>回款日期</span><span>${d.date}</span></div>
+        <div class="dashboard-tooltip-row"><span>回款金额</span><span>${fmt(parseFloat(d.repayment))}</span></div>
+        <div class="dashboard-tooltip-row"><span>入账金额</span><span>${fmt(parseFloat(d.actual))}</span></div>
+        <div class="dashboard-tooltip-divider"></div>
+        <div class="dashboard-tooltip-row"><span>冲减本金</span><span>${fmt(parseFloat(d.principal))}</span></div>
+        <div class="dashboard-tooltip-row"><span>冲减利息</span><span>${fmt(parseFloat(d.interest))}</span></div>
+        <div class="dashboard-tooltip-divider"></div>
+        <div class="dashboard-tooltip-row"><span>有效还款</span><span>${fmt(parseFloat(d.amount))}</span></div>
+        <div class="dashboard-tooltip-row"><span>占总借款</span><span>${d.ratio}%</span></div>
+      `;
+    }
+
+    if (html) {
+      tooltip.innerHTML = html;
+      tooltip.style.display = 'block';
+      positionTooltip(e);
+    }
+  });
+
+  container.addEventListener('mousemove', (e) => {
+    if (tooltip.style.display === 'block') {
+      positionTooltip(e);
+    }
+  });
+
+  container.addEventListener('mouseout', (e) => {
+    const seg = e.target.closest('.bar-segment');
+    if (!seg) return;
+    // 如果鼠标移到了另一个 segment，不隐藏
+    const related = e.relatedTarget;
+    if (related && related.closest('.bar-segment')) return;
+    tooltip.style.display = 'none';
+  });
+}
+
+function csvCell(v) {
+  let s = v === null || v === undefined ? '' : String(v);
+  if (s.includes(',') || s.includes('"') || s.includes('\n') || s.includes('\r')) {
+    s = '"' + s.replace(/"/g, '""') + '"';
+  }
+  return s;
+}
+
+function exportCsv() {
+  let settings = getSettings();
+  let result = calculateClearing();
+
+  let totalPrincipal = state.loans.reduce((s, l) => s + l.principal, 0);
+  let totalRemaining = result.batches.reduce((s, b) => s + b.balance, 0);
+  let totalInterestPaid = result.batches.reduce((s, b) => s + b.totalInterest, 0);
+  let totalPrincipalPaid = result.batches.reduce((s, b) => s + b.totalPrincipalRepaid, 0);
+
+  let rows = [];
+
+  // BOM for Excel UTF-8
+  rows.push('﻿');
+
+  // 全局设置
+  rows.push([csvCell('全局设置'), csvCell('')].join(','));
+  let orderCsvLabel = '优先冲减较早发生的借款';
+  if (settings.repaymentOrder === 'rate') orderCsvLabel = '优先冲减利息较高的借款';
+  else if (settings.repaymentOrder === 'custom') orderCsvLabel = '自定义顺序（按指定优先级）';
+  rows.push([csvCell('还款顺序'), csvCell(orderCsvLabel)].join(','));
+  rows.push([csvCell('税损比例'), csvCell((settings.taxLossRate * 100).toFixed(1) + '%')].join(','));
+  let taxLossMethodCsvLabel = '后端扣税（对公回款时逐笔扣）';
+  if (settings.taxLossMethod === 'frontend') taxLossMethodCsvLabel = '前端扣税（垫资支出时一次性扣除）';
+  else if (settings.taxLossMethod === 'custom') taxLossMethodCsvLabel = '自定义（按垫资分别设置）';
+  rows.push([csvCell('税损方式'), csvCell(taxLossMethodCsvLabel)].join(','));
+  rows.push('');
+
+  // 垫资信息
+  rows.push([csvCell('垫资信息'), csvCell('')].join(','));
+  let loanHeaders = ['名称', '垫资时间', '金额（元）', '月利率', '年化利率', '回款约定日', '到期应回款（元）'];
+  if (settings.repaymentOrder === 'custom') loanHeaders.push('还款顺序');
+  if (settings.taxLossMethod === 'custom') loanHeaders.push('税损方式');
+  rows.push(loanHeaders.map(csvCell).join(','));
+  state.loans.forEach(l => {
+    let row = [l.name, l.startDate, fmt(l.principal), l.monthlyRate + '%', (l.monthlyRate * 12).toFixed(2) + '%', l.endDate || '', l.maturityAmount !== null ? fmt(l.maturityAmount) : ''];
+    if (settings.repaymentOrder === 'custom') row.push(l.priority || '');
+    if (settings.taxLossMethod === 'custom') row.push(l.taxLossMethod === 'frontend' ? '前端扣税' : '后端扣税');
+    rows.push(row.map(csvCell).join(','));
+  });
+  rows.push('');
+
+  // 回款记录
+  rows.push([csvCell('回款记录'), csvCell('')].join(','));
+  rows.push(['名称', '回款时间', '方式', '金额（元）'].map(csvCell).join(','));
+  state.repayments.forEach(r => {
+    rows.push([r.name, r.date, r.type === 'public' ? '对公回款' : '对私回款', fmt(r.amount)].map(csvCell).join(','));
+  });
+  rows.push('');
+
+  // 清算汇总
+  rows.push([csvCell('清算汇总'), csvCell('')].join(','));
+  rows.push(['垫资总额', fmt(totalPrincipal)].map(csvCell).join(','));
+  rows.push(['已回总额', fmt(result.totalRepaid)].map(csvCell).join(','));
+  rows.push(['实际入账', fmt(result.totalActual)].map(csvCell).join(','));
+  rows.push(['已还利息', fmt(totalInterestPaid)].map(csvCell).join(','));
+  rows.push(['已还本金', fmt(totalPrincipalPaid)].map(csvCell).join(','));
+  rows.push(['剩余本金', fmt(totalRemaining)].map(csvCell).join(','));
+  if (settings.taxLossMethod === 'backend') {
+    let publicRepaid = state.repayments.filter(r => r.type === 'public' && r.amount > 0).reduce((s, r) => s + r.amount, 0);
+    rows.push(['已扣税损', fmt(publicRepaid * settings.taxLossRate)].map(csvCell).join(','));
+  } else if (settings.taxLossMethod === 'frontend') {
+    rows.push(['已扣税损（借出时扣除）', fmt(totalPrincipal * settings.taxLossRate)].map(csvCell).join(','));
+  } else if (settings.taxLossMethod === 'custom') {
+    let backendTaxLoss = result.totalBackendTaxLoss || 0;
+    let frontendTotal = state.loans.filter(l => l.taxLossMethod === 'frontend').reduce((s, l) => s + l.principal, 0);
+    rows.push(['已扣税损（后端）', fmt(backendTaxLoss)].map(csvCell).join(','));
+  }
+  rows.push('');
+
+  // 逐笔清算明细
+  rows.push([csvCell('逐笔清算明细'), csvCell('')].join(','));
+  rows.push(['回款名称', '回款日期', '对应垫资', '计息天数', '应付利息', '实还利息', '实还本金', '回款金额', '入账金额', '方式', '该笔余额'].map(csvCell).join(','));
+  result.records.forEach(r => {
+    let typeLabel = r.repaymentType === 'public' ? '对公' : '对私';
+    rows.push([
+      r.repaymentName,
+      r.repaymentDate,
+      r.batchName,
+      r.days,
+      fmt(r.interest),
+      fmt(r.interestPaid),
+      fmt(r.principalPaid),
+      fmt(r.repaymentAmount),
+      fmt(r.actualAmount),
+      typeLabel,
+      fmt(r.balanceAfter)
+    ].map(csvCell).join(','));
+  });
+
+  let csv = rows.join('\n');
+  downloadBlob(csv, 'text/csv;charset=utf-8', `垫资应收款计算结果_${todayStr()}.csv`);
+}
+
+function downloadBlob(content, mimeType, fileName) {
+  let blob = new Blob([content], { type: mimeType });
+  let url = URL.createObjectURL(blob);
+  let a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ==================== 默认目标日期 ====================
+function getDefaultTargetDate() {
+  let dates = state.loans
+    .filter(l => l.endDate)
+    .map(l => l.endDate)
+    .sort();
+  return dates.length > 0 ? dates[0] : '';
+}
+
+function updateTargetDateDefault() {
+  let defaultDate = getDefaultTargetDate();
+  let targetInput = document.getElementById('targetDate');
+  if (defaultDate && !targetInput.value) {
+    targetInput.value = defaultDate;
+  }
+}
+
+// ==================== 统一重算 ====================
+function recalculateAll() {
+  renderResults();
+  let targetDate = document.getElementById('targetDate').value;
+  if (targetDate) {
+    calculateEstimate();
+  }
+}
+
+// ==================== 数据持久化（多槽位） ====================
+const SLOTS_KEY = 'loan_calculator_slots';
+const CURRENT_SLOT_KEY = 'loan_calculator_current_slot';
+const LEGACY_KEY = 'loan_calculator_data';
+
+function getAllSlots() {
+  try {
+    let raw = localStorage.getItem(SLOTS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function getCurrentSlotName() {
+  return localStorage.getItem(CURRENT_SLOT_KEY) || '';
+}
+
+function setCurrentSlotName(name) {
+  if (name) {
+    localStorage.setItem(CURRENT_SLOT_KEY, name);
+  } else {
+    localStorage.removeItem(CURRENT_SLOT_KEY);
+  }
+}
+
+function makeSlotData() {
+  return {
+    state: state,
+    settings: getSettings(),
+    targetDate: document.getElementById('targetDate').value,
+    version: 1,
+    savedAt: new Date().toISOString()
+  };
+}
+
+function applySlotData(data) {
+  if (!data || !data.state) return false;
+  state = data.state;
+  if (data.settings) {
+    document.getElementById('repaymentOrder').value = data.settings.repaymentOrder || 'time';
+    document.getElementById('taxLossRate').value = (data.settings.taxLossRate * 100).toFixed(1) || '2';
+    document.getElementById('taxLossMethod').value = data.settings.taxLossMethod || 'backend';
+    document.getElementById('themeStyle').value = data.settings.theme || 'light';
+    applyTheme(data.settings.theme || 'light');
+  }
+  if (data.targetDate) {
+    document.getElementById('targetDate').value = data.targetDate;
+  }
+  return true;
+}
+
+function saveState() {
+  try {
+    let name = getCurrentSlotName();
+    if (!name) return;
+    let slots = getAllSlots();
+    slots[name] = makeSlotData();
+    localStorage.setItem(SLOTS_KEY, JSON.stringify(slots));
+    refreshSlotSelect();
+  } catch (e) {
+    console.warn('自动保存失败', e);
+    showAutoSaveError('自动保存失败：' + (e.message || '本地存储可能已满或不可用'));
+  }
+}
+
+function loadState() {
+  try {
+    let slots = getAllSlots();
+    let currentName = getCurrentSlotName();
+
+    // 迁移旧格式数据
+    let legacyRaw = localStorage.getItem(LEGACY_KEY);
+    if (legacyRaw) {
+      try {
+        let legacyData = JSON.parse(legacyRaw);
+        if (legacyData && legacyData.state) {
+          slots['默认'] = legacyData;
+          localStorage.setItem(SLOTS_KEY, JSON.stringify(slots));
+          localStorage.removeItem(LEGACY_KEY);
+          if (!currentName) {
+            currentName = '默认';
+            setCurrentSlotName(currentName);
+          }
+        }
+      } catch (e) {}
+    }
+
+    if (currentName && slots[currentName]) {
+      applySlotData(slots[currentName]);
+      document.getElementById('slotNameInput').value = currentName;
+      return true;
+    }
+    return false;
+  } catch (e) {
+    console.warn('读取本地数据失败', e);
+    return false;
+  }
+}
+
+function saveSlot(name) {
+  if (!name) return false;
+  let slots = getAllSlots();
+  slots[name] = makeSlotData();
+  localStorage.setItem(SLOTS_KEY, JSON.stringify(slots));
+  setCurrentSlotName(name);
+  refreshSlotSelect();
+  document.getElementById('slotNameInput').value = name;
+  return true;
+}
+
+function loadSlot(name) {
+  if (!name) return false;
+  let slots = getAllSlots();
+  let data = slots[name];
+  if (!data) return false;
+  let ok = applySlotData(data);
+  if (ok) {
+    setCurrentSlotName(name);
+    refreshSlotSelect();
+    document.getElementById('slotNameInput').value = name;
+  }
+  return ok;
+}
+
+function deleteSlot(name) {
+  if (!name) return false;
+  let slots = getAllSlots();
+  delete slots[name];
+  localStorage.setItem(SLOTS_KEY, JSON.stringify(slots));
+  if (getCurrentSlotName() === name) {
+    setCurrentSlotName('');
+    document.getElementById('slotNameInput').value = '';
+  }
+  refreshSlotSelect();
+  return true;
+}
+
+function refreshSlotSelect() {
+  let select = document.getElementById('slotSelect');
+  let currentName = getCurrentSlotName();
+  let slots = getAllSlots();
+  let names = Object.keys(slots).sort();
+
+  select.innerHTML = '<option value="">-- 选择 --</option>';
+  names.forEach(name => {
+    let option = document.createElement('option');
+    option.value = name;
+    option.textContent = name;
+    if (name === currentName) option.selected = true;
+    select.appendChild(option);
+  });
+}
+
+function exportDataFile() {
+  let slots = getAllSlots();
+  let exportData = {
+    slots: slots,
+    currentSlot: getCurrentSlotName(),
+    version: 2,
+    exportedAt: new Date().toISOString()
+  };
+  let json = JSON.stringify(exportData, null, 2);
+  let count = Object.keys(slots).length;
+  downloadBlob(json, 'application/json;charset=utf-8', `垫资应收款全部数据备份_${todayStr()}_${count}套.json`);
+}
+
+function importDataFile(input) {
+  let file = input.files[0];
+  if (!file) return;
+
+  let reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      let data = JSON.parse(e.target.result);
+      if (!data) {
+        alert('文件格式不正确');
+        return;
+      }
+
+      // 新格式：包含多个槽位
+      if (data.slots) {
+        let count = Object.keys(data.slots).length;
+        if (confirm(`导入备份将覆盖当前所有已保存的数据（共 ${count} 条记录），是否继续？`)) {
+          localStorage.setItem(SLOTS_KEY, JSON.stringify(data.slots));
+          let current = data.currentSlot || '';
+          setCurrentSlotName(current);
+          if (current && data.slots[current]) {
+            applySlotData(data.slots[current]);
+            document.getElementById('slotNameInput').value = current;
+          } else {
+            state = { loans: [], repayments: [], nextLoanId: 1, nextRepaymentId: 1 };
+            document.getElementById('slotNameInput').value = '';
+            addLoan();
+            addRepayment();
+            updateTargetDateDefault();
+          }
+          renderLoans();
+          renderRepayments();
+          updateSettingsSummary();
+          updateTargetDateDefault();
+          recalculateAll();
+          refreshSlotSelect();
+          alert(`数据导入成功，共恢复 ${count} 条记录`);
+        }
+        input.value = '';
+        return;
+      }
+
+      // 旧格式：单套数据
+      if (data.state) {
+        if (confirm('导入备份将覆盖当前数据，是否继续？')) {
+          applySlotData(data);
+          renderLoans();
+          renderRepayments();
+          updateSettingsSummary();
+          updateTargetDateDefault();
+          recalculateAll();
+          setCurrentSlotName('');
+          document.getElementById('slotNameInput').value = '';
+          refreshSlotSelect();
+          alert('数据导入成功，请填写名称后点击"保存当前数据"');
+        }
+        input.value = '';
+        return;
+      }
+
+      alert('文件格式不正确');
+    } catch (err) {
+      alert('文件解析失败：' + err.message);
+    }
+    input.value = '';
+  };
+  reader.readAsText(file);
+}
+
+// ==================== 数据管理 UI ====================
+function saveCurrentSlot() {
+  let name = document.getElementById('slotNameInput').value.trim();
+  if (!name) {
+    alert('请输入数据名称');
+    return;
+  }
+  let slots = getAllSlots();
+  if (slots[name]) {
+    if (!confirm(`"${name}" 已存在，是否覆盖？`)) return;
+  }
+  if (saveSlot(name)) {
+    alert('保存成功');
+  }
+}
+
+function loadSelectedSlot() {
+  let select = document.getElementById('slotSelect');
+  let name = select.value;
+  if (!name) {
+    alert('请先从下拉列表选择一个数据');
+    return;
+  }
+  if (loadSlot(name)) {
+    renderLoans();
+    renderRepayments();
+    updateSettingsSummary();
+    updateTargetDateDefault();
+    recalculateAll();
+  }
+}
+
+function deleteSelectedSlot() {
+  let select = document.getElementById('slotSelect');
+  let name = select.value;
+  if (!name) {
+    alert('请先从下拉列表选择一个数据');
+    return;
+  }
+  if (!confirm(`确定要删除"${name}"吗？`)) return;
+  deleteSlot(name);
+}
+
+function onSlotSelectChange() {
+  let select = document.getElementById('slotSelect');
+  let name = select.value;
+  if (name) {
+    document.getElementById('slotNameInput').value = name;
+  }
+}
+
+// 启动
+init();
+</script>
+
+<!-- 2.0: 看板tooltip -->
+<div class="dashboard-tooltip" id="dashboardTooltip"></div>
+
+</body>
+</html>
